@@ -10,6 +10,7 @@
 // getting stuck on a stale cached version.
 
 const CACHE_NAME = 'focus-cache-v1';
+const FONT_CACHE = 'focus-fonts-v1'; // Google Fonts, cached after the first online load so the app keeps its typeface offline
 // Bump CACHE_NAME (e.g. 'focus-cache-v2') only if you want to force a one-time
 // purge of old cached files. Not required for normal updates, since this
 // service worker is network-first and old cache entries get silently
@@ -46,7 +47,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && key !== FONT_CACHE)
           .map((key) => caches.delete(key))
       )
     )
@@ -60,6 +61,21 @@ self.addEventListener('fetch', (event) => {
   // (Firestore, Google Fonts, cross-origin API calls) pass through untouched.
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    // Stale-while-revalidate for fonts: instant from cache, refreshed in the background.
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(event.request).then((hit) => {
+          const net = fetch(event.request).then((r) => {
+            if (r && (r.ok || r.type === 'opaque')) cache.put(event.request, r.clone()).catch(() => {});
+            return r;
+          }).catch(() => hit);
+          return hit || net;
+        })
+      )
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
