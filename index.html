@@ -300,6 +300,28 @@ nav.tabs button.has-alert .tab-dot{opacity:1;}
 .tv-sep{color:var(--ink-mute);}
 .tv-pri{flex-shrink:0;align-self:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--pri-high-soft);color:var(--pri-high);}
 .lv-sec.tv-ov{color:var(--pri-high);}
+/* v0.13.00 select mode + catch up */
+.sel-top{background:none;border:none;color:var(--cyan);font-family:inherit;font-size:15px;font-weight:600;padding:8px 2px 8px 12px;cursor:pointer;flex-shrink:0;}
+.sel-top[hidden]{display:none;}
+.lv-sec .sel-link{margin-left:auto;background:none;border:none;color:var(--cyan);font-family:inherit;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 0 4px 8px;cursor:pointer;}
+.lv-sec .sel-link+.cnt{margin-left:10px;}
+.sel-box{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-mute);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;}
+.sel-box svg{width:13px;height:13px;stroke-width:3.5;color:var(--on-accent);opacity:0;}
+.tv-row.sel{background-color:var(--cyan-soft);}
+.tv-row.sel .sel-box{background:var(--cyan);border-color:var(--cyan);}
+.tv-row.sel .sel-box svg{opacity:1;}
+.sel-catch{background:var(--cyan-soft);border:1px solid var(--cyan);color:var(--cyan);font-family:inherit;font-size:11px;font-weight:700;line-height:1;padding:3px 8px;border-radius:999px;cursor:pointer;}
+#sel-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:110;background:var(--bg-elev);border-top:1px solid var(--line);padding:10px 16px calc(var(--safe-bot) + 12px);}
+body.sel-on #sel-bar{display:block;}
+body.sel-on .fab{display:none;}
+#sel-bar .sel-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+#sel-bar .sel-count{font-size:14px;font-weight:700;color:var(--ink);}
+#sel-bar .sel-all{background:none;border:none;color:var(--cyan);font-family:inherit;font-size:14px;font-weight:600;padding:4px 0 4px 12px;cursor:pointer;}
+#sel-bar .sel-hint{font-size:12px;color:var(--ink-soft);min-height:16px;margin-bottom:8px;}
+#sel-bar .sel-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;}
+#sel-bar .sel-actions .btn{padding:11px 8px;font-size:14px;}
+#sel-bar .sel-actions .btn:disabled{opacity:.4;cursor:default;}
+
 #todo-list{padding-bottom:72px;}
 .tv-swipe+.tv-swipe .lv-row{background-size:calc(100% - 48px) 1px;}
 #update-gate{position:fixed;left:12px;right:12px;top:calc(var(--safe-top) + 10px);z-index:9500;background:var(--bg-raised);border:1.5px solid var(--pri-med);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);}
@@ -544,7 +566,9 @@ body.ldv-noselect{-webkit-user-select:none;user-select:none;}
 #ptr-indicator .ptr-spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:ptrSpin .7s linear infinite;display:none;}
 #ptr-indicator.spinning .ptr-spinner{display:block;}
 @keyframes ptrSpin{to{transform:rotate(360deg);}}
-.toast.undo{display:flex;align-items:center;gap:12px;}
+.toast.undo{display:flex;align-items:center;gap:12px;white-space:normal;max-width:calc(100vw - 24px);}
+body.sel-on .toast-wrap{bottom:calc(var(--safe-bot) + 160px);}
+.toast-wrap{width:max-content;max-width:calc(100vw - 24px);}
 .toast-undo-btn{background:none;border:none;color:var(--cyan);font-weight:700;font-size:13px;cursor:pointer;padding:2px 4px;flex-shrink:0;}
 .toast.ok{border-color:var(--cyan);color:var(--cyan);}
 .toast.err{border-color:var(--pri-high);color:var(--pri-high);}
@@ -1574,7 +1598,7 @@ html.light .sheet-foot{background:#f8fafc;}
 <div id="view-todos" class="view">
   <div class="page-header">
     <div><div class="page-title display">To-Dos</div><div class="page-subtitle" id="todo-sub"></div></div>
-    
+    <button class="sel-top" id="todo-sel-btn" onclick="selToggleMode('todos')" hidden>Select</button>
   </div>
   <div>
     <div class="lv-search" id="todo-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="todo-search" type="search" placeholder="Search to-dos" autocomplete="off" oninput="setTodoSearch(this.value)"></div>
@@ -1606,7 +1630,7 @@ html.light .sheet-foot{background:#f8fafc;}
 <div id="view-reminders" class="view">
   <div class="page-header">
     <div><div class="page-title display">Reminders</div><div class="page-subtitle" id="rem-sub"></div></div>
-    
+    <button class="sel-top" id="rem-sel-btn" onclick="selToggleMode('reminders')" hidden>Select</button>
   </div>
   <div>
     <div class="lv-search" id="rem-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="rem-search" type="search" placeholder="Search reminders" autocomplete="off" oninput="setRemSearch(this.value)"></div>
@@ -1615,6 +1639,7 @@ html.light .sheet-foot{background:#f8fafc;}
       <button class="nv-chip" data-f="today" onclick="setRemFilter('today')">Today</button>
       <button class="nv-chip" data-f="overdue" onclick="setRemFilter('overdue')">Overdue</button>
       <button class="nv-chip" data-f="upcoming" onclick="setRemFilter('upcoming')">Upcoming</button>
+      <button class="nv-chip" data-f="holidays" onclick="setRemFilter('holidays')" style="display:none">Holidays</button>
       <button class="nv-chip" data-f="paused" onclick="setRemFilter('paused')" style="display:none">Paused</button>
     </div>
     <div id="rem-list"></div>
@@ -1639,6 +1664,15 @@ html.light .sheet-foot{background:#f8fafc;}
 </div>
 
 <!-- NAV -->
+<div id="sel-bar" role="toolbar" aria-label="Selected items">
+  <div class="sel-row1"><span class="sel-count" id="sel-count">0 selected</span><button class="sel-all" id="sel-all-btn" onclick="selAllToggle()">Select all</button></div>
+  <div class="sel-hint" id="sel-hint"></div>
+  <div class="sel-actions">
+    <button class="btn btn-primary" id="sel-btn-complete" onclick="selDo('complete')">Complete</button>
+    <button class="btn" id="sel-btn-defer" onclick="selDo('defer')">Defer</button>
+    <button class="btn btn-danger" id="sel-btn-delete" onclick="selDo('delete')">Delete</button>
+  </div>
+</div>
 <nav class="tabs">
   <button class="active" onclick="switchView('home')" id="tab-home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
   <button onclick="switchView('todos')" id="tab-todos"><div class="tab-dot"></div><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>To-Dos</span></button>
@@ -2318,6 +2352,7 @@ function isRecurringReminderDueToday(r) {
 // A ranged reminder is overdue only once its END date has passed (it's still legitimately
 // ongoing while active). A single-day reminder is overdue once its one date has passed.
 function isRemOverdue(r){
+  if(r&&r.isHoliday)return false;   // a holiday that has passed is just past, not a task you missed
   const t=td();
   const end=r.endDate||r.date;
   return end<t;
@@ -2374,6 +2409,8 @@ function switchView(name,direction){
     if(tb)tb.classList.toggle('active',v===name);
   });
   view=name;
+  if(name!=='todos')selExit('todos');
+  if(name!=='reminders')selExit('reminders');
   if(name==='home')renderDash();
   if(name==='todos')renderTodos();
   if(name==='lists')renderLists();
@@ -2575,7 +2612,7 @@ function checkTodo(id){
         toast('Done! Recurrence complete ✓','ok');
       } else {
         const carriedSubtasks=(t.subtasks||[]).map(st=>({id:gid(),text:st.text,completed:false}));
-        const nextT={id:gid(),title:t.title,date:nextStart,time:t.time||'',notes:t.notes||'',priority:t.priority,recur:t.recur,recurOccurrenceNumber:nextOccurrence,completed:false,subtasks:carriedSubtasks,createdAt:Date.now(),ownerUsername:t.ownerUsername||S.myUsername||'',sharedWith:[...(t.sharedWith||[])]};
+        const nextT={id:gid(),title:t.title,date:nextStart,time:t.time||'',notes:t.notes||'',priority:t.priority,recur:t.recur,recurOccurrenceNumber:nextOccurrence,completed:false,subtasks:carriedSubtasks,projectId:t.projectId||null,createdAt:Date.now(),ownerUsername:t.ownerUsername||S.myUsername||'',sharedWith:[...(t.sharedWith||[])]};
         S.todos.push(nextT);
         // Transfer any linked notes from the old instance to the new one so they keep working
         (S.notes||[]).forEach(n=>{if(n.linkedTo&&n.linkedTo.type==='todo'&&n.linkedTo.id===t.id){n.linkedTo.id=nextT.id;}});
@@ -2637,14 +2674,16 @@ function tvCmp(a,b){
   const ap=po[a.priority]!==undefined?po[a.priority]:2,bp=po[b.priority]!==undefined?po[b.priority]:2;
   return ap-bp;
 }
-function tvSecHTML(label,count,cls,collapseFn,collapsed){
+function tvSecHTML(label,count,cls,collapseFn,collapsed,ids){
   let h=lvSectionHTML(label,count,collapseFn,collapsed);
   if(cls)h=h.replace('class="lv-sec','class="lv-sec '+cls);
+  if(ids)h=h.replace('<span class="cnt">',selSecLink('todos',label,ids)+'<span class="cnt">');
   return h;
 }
 function tvRowHTML(t){
   const id=t.id,done=!!t.completed;
   const o=!done&&t.date&&t.date<td();
+  const selOn=!!_selMode.todos&&!done,isSel=selOn&&_sel.todos.has(id);
   const cc=done?'checked':(t.priority==='high'?'ph':t.priority==='med'?'pm':'');
   const chips=shareChipsHTML(t,'todo',id);
   const ico=d=>'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">'+d+'</svg>';
@@ -2653,6 +2692,7 @@ function tvRowHTML(t){
     parts.push('<span class="tv-d'+(o?' ov':'')+'">'+esc(fmtD(t.date))+(t.date&&t.time?' · ':'')+(t.time?esc(fmtT(t.time)):'')+'</span>');
   }
   if(t.recur&&t.recur!=='none')parts.push('<span>↻ '+esc(describeRecur(t.recur))+'</span>');
+  if(o&&!selOn&&t.recur&&t.recur!=='none')parts.push('<button class="sel-catch" aria-label="Skip missed repeats and jump to the next upcoming one" onclick="event.stopPropagation();catchUpSingle(\'todos\',\''+id+'\')">Catch up</button>');
   if(t.subtasks&&t.subtasks.length)parts.push('<span>'+ico('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')+t.subtasks.filter(x=>x.completed).length+'/'+t.subtasks.length+'</span>');
   const ln=getLinkedNotes('todo',id);
   if(ln.length)parts.push('<span>'+ico('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>')+ln.length+'</span>');
@@ -2661,17 +2701,17 @@ function tvRowHTML(t){
   const notesLine=t.notes?'<div class="lv-row-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.notes)+'</div>':'';
   const deferSvg='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
   const delSvg='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
-  const act=done?'':'<div class="lv-swact"><button class="defer" onclick="tvSwipeDefer(\''+id+'\')">'+deferSvg+'Defer</button><button class="del" onclick="tvSwipeDelete(\''+id+'\')">'+delSvg+'Delete</button></div>';
+  const act=(done||selOn)?'':'<div class="lv-swact"><button class="defer" onclick="tvSwipeDefer(\''+id+'\')">'+deferSvg+'Defer</button><button class="del" onclick="tvSwipeDelete(\''+id+'\')">'+delSvg+'Delete</button></div>';
   return '<div class="lv-swipe tv-swipe">'+act
-    +'<div class="lv-row tv-row'+(done?' done':'')+'" data-todo-id="'+id+'"'+(done?' data-noswipe="1"':'')+' onclick="tvOpen(\''+id+'\')">'
-    +'<button class="todo-chk '+cc+'" aria-label="Complete" onclick="event.stopPropagation();tvCheck(\''+id+'\')"></button>'
+    +'<div class="lv-row tv-row'+(done?' done':'')+(isSel?' sel':'')+'" data-todo-id="'+id+'"'+((done||selOn)?' data-noswipe="1"':'')+' onclick="'+(selOn?'selTap(\'todos\',\''+id+'\')':'tvOpen(\''+id+'\')')+'">'
+    +(selOn?SEL_BOX:'<button class="todo-chk '+cc+'" aria-label="Complete" onclick="event.stopPropagation();tvCheck(\''+id+'\')"></button>')
     +'<div class="lv-row-main"><div class="lv-row-nm">'+renderMentionsHTML(t.title,'todo',id)+'</div>'
     +(sub?'<div class="lv-row-sub tv-sub">'+sub+'</div>':'')+notesLine
     +(chips?'<div class="shared-with-row" style="margin-top:3px">'+chips+'</div>':'')+'</div>'
     +(!done&&t.priority==='high'?'<span class="tv-pri">High</span>':'')
     +'</div></div>';
 }
-function renderTodos(){
+function renderTodosBase(){
   tvInitGestures();
   _tvOpenRow=null;
   const today=td();
@@ -2696,7 +2736,7 @@ function renderTodos(){
   if(tf==='paused'){
     const list=paused.filter(hit).sort(tvCmp);
     h=list.length
-      ?tvSecHTML('Paused',list.length)+'<div class="lv-group">'+list.map(tvRowHTML).join('')+'</div>'
+      ?tvSecHTML('Paused',list.length,'','','',list.map(x=>x.id))+'<div class="lv-group">'+list.map(tvRowHTML).join('')+'</div>'
       :'<div class="empty-state"><div class="empty-title">'+(q?'No to-dos match':'No paused to-dos')+'</div><div class="empty-sub">'+(q?'Nothing found for “'+esc(_todoSearch)+'”.':'Pause a to-do from its edit screen to set it aside without losing it.')+'</div></div>';
     el.innerHTML=h;return;
   }
@@ -2705,7 +2745,7 @@ function renderTodos(){
   else if(tf==='overdue')list=list.filter(t=>t.date&&t.date<today);
   else if(tf==='upcoming')list=list.filter(t=>t.date&&t.date>today);
   else if(tf==='high')list=list.filter(t=>t.priority==='high');
-  const grp=(label,arr,cls)=>arr.length?tvSecHTML(label,arr.length,cls)+'<div class="lv-group">'+arr.map(tvRowHTML).join('')+'</div>':'';
+  const grp=(label,arr,cls)=>arr.length?tvSecHTML(label,arr.length,cls,'','',arr.map(x=>x.id))+'<div class="lv-group">'+arr.map(tvRowHTML).join('')+'</div>':'';
   h+=grp('Overdue',list.filter(t=>t.date&&t.date<today),'tv-ov');
   h+=grp('Today',list.filter(t=>t.date===today));
   h+=grp('Upcoming',list.filter(t=>t.date&&t.date>today));
@@ -2713,12 +2753,13 @@ function renderTodos(){
   if(!list.length){
     h='<div class="empty-state"><div class="empty-title">'+(q?'No to-dos match':(tf==='all'?'All clear':'Nothing here'))+'</div><div class="empty-sub">'+(q?'Nothing found for “'+esc(_todoSearch)+'”.':(tf==='all'?'No open to-dos right now. Tap + to add one.':'No to-dos in this view.'))+'</div></div>';
   }
-  if(tf==='all'&&!q&&comp.length){
+  if(tf==='all'&&!q&&comp.length&&!_selMode.todos){
     const sorted=[...comp].sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
     h+=tvSecHTML('Completed',comp.length,'','tvToggleDone()',_tvDoneCollapsed)+'<div class="lv-group'+(_tvDoneCollapsed?' collapsed':'')+'">'+sorted.map(tvRowHTML).join('')+'</div>';
   }
   el.innerHTML=h;
 }
+function renderTodos(){_selSecs.todos={};renderTodosBase();selChrome('todos');}
 function tvCloseSwipe(){
   if(_tvOpenRow){const r=_tvOpenRow;r.style.transform='';_tvOpenRow=null;tvDeactivate(r);}
 }
@@ -2747,6 +2788,8 @@ function openTodoCardMenu(id){
   document.getElementById('todo-card-menu-title').textContent=t.title||'To-do';
   let body=b(ic('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'),'Open',`openTodoModal('${id}')`);
   if(!t.completed){
+    if(t.recur&&t.recur!=='none'&&t.date&&t.date<td())body+=b(ic('<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>'),'Catch up (skip missed repeats)',`catchUpSingle('todos','${id}')`);
+    body+=b(ic('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),'Select multiple',`selEnter('todos','${id}')`);
     body+=b(ic('<circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/>'),'Defer to tomorrow',`swipeDeferTodo('${id}')`);
     body+=b(ic(t.paused?'<polygon points="5 3 19 12 5 21 5 3"/>':'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),t.paused?'Resume':'Pause',`tvTogglePause('${id}')`);
   }
@@ -2759,6 +2802,7 @@ function tvInitGestures(){
   if(!el||el._tvInit)return;
   el._tvInit=true;
   el.addEventListener('touchstart',e=>{
+    if(_selMode.todos){_tvTouch=null;return;}
     const t=e.target.closest('[data-todo-id]');
     const rowEl=e.target.closest('.lv-row');
     if(_tvOpenRow&&rowEl!==_tvOpenRow&&!e.target.closest('.lv-swact'))tvCloseSwipe();
@@ -2812,6 +2856,7 @@ function tvInitGestures(){
     _tvTouch=null;
   },{passive:true});
   el.addEventListener('contextmenu',e=>{
+    if(_selMode.todos){e.preventDefault();return;}
     const t=e.target.closest('[data-todo-id]');
     if(!t)return;
     e.preventDefault();_tvLpAt=Date.now();
@@ -4819,7 +4864,7 @@ function checkRem(id){
           const endDt = parseLocalDate(nextStart); endDt.setDate(endDt.getDate() + lengthDays);
           nextEnd = endDt.getFullYear() + '-' + String(endDt.getMonth()+1).padStart(2,'0') + '-' + String(endDt.getDate()).padStart(2,'0');
         }
-        const nextR={id:gid(),title:r.title,date:nextStart,endDate:nextEnd,time:r.time||'',notes:r.notes||'',recur:r.recur,recurOccurrenceNumber:nextOccurrence,completed:false,createdAt:Date.now(),ownerUsername:r.ownerUsername||S.myUsername||'',sharedWith:[...(r.sharedWith||[])]};
+        const nextR={id:gid(),title:r.title,date:nextStart,endDate:nextEnd,time:r.time||'',notes:r.notes||'',recur:r.recur,recurOccurrenceNumber:nextOccurrence,completed:false,projectId:r.projectId||null,createdAt:Date.now(),ownerUsername:r.ownerUsername||S.myUsername||'',sharedWith:[...(r.sharedWith||[])]};
         S.reminders.push(nextR);
         (S.notes||[]).forEach(n=>{if(n.linkedTo&&n.linkedTo.type==='reminder'&&n.linkedTo.id===r.id){n.linkedTo.id=nextR.id;}});
         toast('Acknowledged · Next scheduled ↻','ok');
@@ -4848,7 +4893,7 @@ function deleteReminder(){
 // Reminder rules are unchanged: a ranged reminder is "today" while today is inside its range
 // and overdue only after its END date; a recurring reminder that was missed AND is due again
 // today shows once, under Overdue, with an "Also due today" tag.
-let _remSearch='',_rvDoneCollapsed=true,_rvOpenRow=null,_rvTouch=null,_rvLpTimer=null,_rvLpAt=0;
+let _remSearch='',_rvLaterCollapsed=true,_rvDoneCollapsed=true,_rvOpenRow=null,_rvTouch=null,_rvLpTimer=null,_rvLpAt=0;
 const RV_SWIPE_W=132;
 function setRemFilter(f){
   rf=f;
@@ -4857,6 +4902,15 @@ function setRemFilter(f){
 }
 function setRemSearch(v){_remSearch=v||'';renderRem();}
 function rvToggleDone(){_rvDoneCollapsed=!_rvDoneCollapsed;renderRem();}
+function rvToggleLater(){_rvLaterCollapsed=!_rvLaterCollapsed;renderRem();}
+// Holidays (US Holidays setting) are real reminders, ~22 of them. To keep the list calm they only show in
+// All / Today / Upcoming once they are within RV_HOLIDAY_DAYS; the Holidays chip (or a search) shows them all.
+// Anything else further out than RV_LATER_DAYS goes in a collapsed "Later" group.
+const RV_HOLIDAY_DAYS=14,RV_LATER_DAYS=30;
+function rvDayStr(n){
+  const d=new Date();d.setDate(d.getDate()+n);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function rvShort(ds){
   if(!ds)return'';const p=ds.split('-').map(Number);
   return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -4877,13 +4931,15 @@ function rvWhen(r){
   if(!ranged&&r.time)text+=' · '+fmtT(r.time);
   return{text:text,overdue:o,ranged:ranged};
 }
-function rvSecHTML(label,count,cls,collapseFn,collapsed){
+function rvSecHTML(label,count,cls,collapseFn,collapsed,ids){
   let h=lvSectionHTML(label,count,collapseFn,collapsed);
   if(cls)h=h.replace('class="lv-sec','class="lv-sec '+cls);
+  if(ids&&!collapsed)h=h.replace('<span class="cnt">',selSecLink('reminders',label,ids)+'<span class="cnt">');
   return h;
 }
 function rvRowHTML(r){
   const id=r.id,done=!!r.completed;
+  const selOn=!!_selMode.reminders&&!done,isSel=selOn&&_sel.reminders.has(id);
   const w=rvWhen(r);
   const also=!done&&w.overdue&&isRecurringReminderDueToday(r);
   const pri=r.priority==='high'?'ph':r.priority==='medium'?'pm':'';
@@ -4895,25 +4951,26 @@ function rvRowHTML(r){
   if(w.ranged&&r.time)parts.push('<span>'+ico('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>')+esc(fmtT(r.time))+'</span>');
   if(also)parts.push('<span class="rv-also">Also due today</span>');
   if(r.recur&&r.recur!=='none')parts.push('<span>↻ '+esc(describeRecur(r.recur))+'</span>');
+  if(!done&&!selOn&&w.overdue&&r.recur&&r.recur!=='none')parts.push('<button class="sel-catch" aria-label="Skip missed repeats and jump to the next upcoming one" onclick="event.stopPropagation();catchUpSingle(\'reminders\',\''+id+'\')">Catch up</button>');
   const ln=getLinkedNotes('reminder',id);
   if(ln.length)parts.push('<span>'+ico('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>')+ln.length+'</span>');
-  if(r.isHoliday)parts.push('<span>🎆 Holiday</span>');
+  if(r.isHoliday&&rf!=='holidays')parts.push('<span>🎆 Holiday</span>');
   if(r.paused)parts.push('<span>⏸ Paused</span>');
   const sub=parts.join('<span class="tv-sep">·</span>');
   const notesLine=r.notes?'<div class="lv-row-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.notes)+'</div>':'';
   const deferSvg='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
   const delSvg='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:18px;height:18px;stroke-width:2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
-  const act=done?'':'<div class="lv-swact"><button class="defer" onclick="rvSwipeDefer(\''+id+'\')">'+deferSvg+(w.overdue?'Today':'Defer')+'</button><button class="del" onclick="rvSwipeDelete(\''+id+'\')">'+delSvg+'Delete</button></div>';
+  const act=(done||selOn)?'':'<div class="lv-swact"><button class="defer" onclick="rvSwipeDefer(\''+id+'\')">'+deferSvg+(w.overdue?'Today':'Defer')+'</button><button class="del" onclick="rvSwipeDelete(\''+id+'\')">'+delSvg+'Delete</button></div>';
   return '<div class="lv-swipe rv-swipe">'+act
-    +'<div class="lv-row tv-row rv-row'+(done?' done':'')+'" data-rem-id="'+id+'"'+(done?' data-noswipe="1"':'')+' onclick="rvOpen(\''+id+'\')">'
-    +'<button class="todo-chk '+cc+'" aria-label="'+(done?'Mark active':'Mark done')+'" onclick="event.stopPropagation();rvCheck(\''+id+'\')"></button>'
+    +'<div class="lv-row tv-row rv-row'+(done?' done':'')+(isSel?' sel':'')+'" data-rem-id="'+id+'"'+((done||selOn)?' data-noswipe="1"':'')+' onclick="'+(selOn?'selTap(\'reminders\',\''+id+'\')':'rvOpen(\''+id+'\')')+'">'
+    +(selOn?SEL_BOX:'<button class="todo-chk '+cc+'" aria-label="'+(done?'Mark active':'Mark done')+'" onclick="event.stopPropagation();rvCheck(\''+id+'\')"></button>')
     +'<div class="lv-row-main"><div class="lv-row-nm">'+renderMentionsHTML(r.title,'reminder',id)+'</div>'
     +(sub?'<div class="lv-row-sub tv-sub">'+sub+'</div>':'')+notesLine
     +(chips?'<div class="shared-with-row" style="margin-top:3px">'+chips+'</div>':'')+'</div>'
     +(!done&&r.priority==='high'?'<span class="tv-pri">High</span>':'')
     +'</div></div>';
 }
-function renderRem(){
+function renderRemBase(){
   rvInitGestures();
   _rvOpenRow=null;
   const today=td();
@@ -4921,8 +4978,13 @@ function renderRem(){
   const paused=visible.filter(r=>!r.completed&&r.paused);
   const act=visible.filter(r=>!r.completed&&!r.paused);
   const comp=visible.filter(r=>r.completed);
-  const oc=act.filter(r=>isRemOverdue(r)).length;
-  document.getElementById('rem-sub').textContent=act.length+' active'+(oc?' · '+oc+' overdue':'');
+  const q=_remSearch.trim().toLowerCase();
+  const holEdge=rvDayStr(RV_HOLIDAY_DAYS),laterEdge=rvDayStr(RV_LATER_DAYS);
+  const hiddenHol=r=>r.isHoliday&&(r.date<today||(!q&&r.date>holEdge));   // past and far-off holidays stay out of the main list
+  const shown=act.filter(r=>!hiddenHol(r));
+  const hols=visible.filter(r=>r.isHoliday&&!r.completed&&r.date>=today);
+  const oc=shown.filter(r=>isRemOverdue(r)).length;
+  document.getElementById('rem-sub').textContent=shown.length+' active'+(oc?' · '+oc+' overdue':'');
   const el=document.getElementById('rem-list');
   const total=act.length+paused.length+comp.length;
   const sw=document.getElementById('rem-search-wrap'),ch=document.getElementById('rem-chips');
@@ -4931,38 +4993,53 @@ function renderRem(){
     ch.style.display=total?'':'none';
     const pc=ch.querySelector('[data-f="paused"]');
     if(pc)pc.style.display=(paused.length||rf==='paused')?'':'none';
+    const hc=ch.querySelector('[data-f="holidays"]');
+    if(hc)hc.style.display=(hols.length||rf==='holidays')?'':'none';
   }
   if(!total){el.innerHTML=remEmpty('No reminders yet','Tap + to add a reminder.');return;}
-  const q=_remSearch.trim().toLowerCase();
   const hit=r=>!q||(r.title||'').toLowerCase().includes(q)||(r.notes||'').toLowerCase().includes(q);
   const noMatch=(title,sub)=>'<div class="empty-state"><div class="empty-title">'+title+'</div><div class="empty-sub">'+sub+'</div></div>';
   if(rf==='paused'){
     const list=paused.filter(hit).sort(sortByDateThenTime);
     el.innerHTML=list.length
-      ?rvSecHTML('Paused',list.length)+'<div class="lv-group">'+list.map(rvRowHTML).join('')+'</div>'
+      ?rvSecHTML('Paused',list.length,'','','',list.map(x=>x.id))+'<div class="lv-group">'+list.map(rvRowHTML).join('')+'</div>'
       :noMatch(q?'No reminders match':'No paused reminders',q?'Nothing found for “'+esc(_remSearch)+'”.':'Pause a reminder from its edit screen to set it aside without losing it.');
     return;
   }
+  if(rf==='holidays'){
+    const list=hols.filter(hit).sort(sortByDateThenTime);
+    el.innerHTML=list.length
+      ?rvSecHTML('Holidays',list.length,'','','',list.map(x=>x.id))+'<div class="lv-group">'+list.map(rvRowHTML).join('')+'</div>'
+      :noMatch(q?'No holidays match':'No upcoming holidays',q?'Nothing found for “'+esc(_remSearch)+'”.':'Turn on US Holidays in Settings to add them.');
+    return;
+  }
   const isTodayish=r=>!isRemOverdue(r)&&(isRemActiveToday(r)||isRecurringReminderDueToday(r));
-  let list=act.filter(hit).sort(sortByDateThenTime);
+  const isUpcoming=r=>!isRemOverdue(r)&&!isTodayish(r)&&r.date&&r.date>today;
+  let list=shown.filter(hit).sort(sortByDateThenTime);
   if(rf==='today')list=list.filter(r=>isRemOverdue(r)||isTodayish(r));   // today + anything overdue
   else if(rf==='overdue')list=list.filter(r=>isRemOverdue(r));
-  else if(rf==='upcoming')list=list.filter(r=>!isRemOverdue(r)&&!isTodayish(r)&&r.date&&r.date>today);
-  const grp=(label,arr,cls)=>arr.length?rvSecHTML(label,arr.length,cls)+'<div class="lv-group">'+arr.map(rvRowHTML).join('')+'</div>':'';
+  else if(rf==='upcoming')list=list.filter(isUpcoming);
+  const grp=(label,arr,cls)=>arr.length?rvSecHTML(label,arr.length,cls,'','',arr.map(x=>x.id))+'<div class="lv-group">'+arr.map(rvRowHTML).join('')+'</div>':'';
   let h='';
   h+=grp('Overdue',list.filter(r=>isRemOverdue(r)),'tv-ov');
   h+=grp('Today',list.filter(isTodayish));
-  h+=grp('Upcoming',list.filter(r=>!isRemOverdue(r)&&!isTodayish(r)&&r.date&&r.date>today));
+  h+=grp('Upcoming',list.filter(r=>isUpcoming(r)&&r.date<=laterEdge));
   h+=grp('No date',list.filter(r=>!r.date));
+  const later=list.filter(r=>isUpcoming(r)&&r.date>laterEdge);
+  if(later.length){
+    const lc=_rvLaterCollapsed&&!q;                               // a search always shows its matches
+    h+=rvSecHTML('Later',later.length,'','rvToggleLater()',lc,later.map(x=>x.id))+'<div class="lv-group'+(lc?' collapsed':'')+'">'+later.map(rvRowHTML).join('')+'</div>';
+  }
   if(!list.length){
     h=noMatch(q?'No reminders match':(rf==='all'?'All clear':'Nothing here'),q?'Nothing found for “'+esc(_remSearch)+'”.':(rf==='all'?'No active reminders right now. Tap + to add one.':'No reminders in this view.'));
   }
-  if(rf==='all'&&!q&&comp.length){
+  if(rf==='all'&&!q&&comp.length&&!_selMode.reminders){
     const sorted=[...comp].sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
     h+=rvSecHTML('Completed',comp.length,'','rvToggleDone()',_rvDoneCollapsed)+'<div class="lv-group'+(_rvDoneCollapsed?' collapsed':'')+'">'+sorted.map(rvRowHTML).join('')+'</div>';
   }
   el.innerHTML=h;
 }
+function renderRem(){_selSecs.reminders={};renderRemBase();selChrome('reminders');}
 function remEmpty(title,sub){
   return '<div class="empty-state"><div class="empty-icon" style="background:var(--reminder-soft);border-color:var(--reminder);color:var(--reminder)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="empty-title">'+title+'</div><div class="empty-sub">'+sub+'</div></div>';
 }
@@ -4994,6 +5071,8 @@ function openRemCardMenu(id){
   document.getElementById('rem-card-menu-title').textContent=r.title||'Reminder';
   let body=b(ic('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'),'Open',`openReminderModal('${id}')`);
   if(!r.completed){
+    if(r.recur&&r.recur!=='none'&&isRemOverdue(r))body+=b(ic('<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>'),'Catch up (skip missed repeats)',`catchUpSingle('reminders','${id}')`);
+    body+=b(ic('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),'Select multiple',`selEnter('reminders','${id}')`);
     body+=b(ic('<circle cx="12" cy="12" r="10"/><polyline points="12 16 16 12 12 8"/><line x1="8" y1="12" x2="16" y2="12"/>'),isRemOverdue(r)?'Move to today':'Defer to tomorrow',`swipeDeferRem('${id}')`);
     body+=b(ic(r.paused?'<polygon points="5 3 19 12 5 21 5 3"/>':'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),r.paused?'Resume':'Pause',`rvTogglePause('${id}')`);
   }
@@ -5006,6 +5085,7 @@ function rvInitGestures(){
   if(!el||el._rvInit)return;
   el._rvInit=true;
   el.addEventListener('touchstart',e=>{
+    if(_selMode.reminders){_rvTouch=null;return;}
     const t=e.target.closest('[data-rem-id]');
     const rowEl=e.target.closest('.lv-row');
     if(_rvOpenRow&&rowEl!==_rvOpenRow&&!e.target.closest('.lv-swact'))rvCloseSwipe();
@@ -5059,6 +5139,7 @@ function rvInitGestures(){
     _rvTouch=null;
   },{passive:true});
   el.addEventListener('contextmenu',e=>{
+    if(_selMode.reminders){e.preventDefault();return;}
     const t=e.target.closest('[data-rem-id]');
     if(!t)return;
     e.preventDefault();_rvLpAt=Date.now();
@@ -5254,7 +5335,7 @@ function renderDash(){
 function tabs(){
   const today=td();
   document.getElementById('tab-todos').classList.toggle('has-alert',S.todos.some(t=>!t.completed&&t.date<=today&&canSeeItem(t)));
-  document.getElementById('tab-reminders').classList.toggle('has-alert',S.reminders.some(r=>!r.completed&&r.date<=today&&canSeeItem(r)));
+  document.getElementById('tab-reminders').classList.toggle('has-alert',S.reminders.some(r=>!r.completed&&r.date<=today&&!r.isHoliday&&canSeeItem(r)));
   const homeTab=document.getElementById('tab-home');
   if(homeTab)homeTab.classList.toggle('has-notif',unreadNotificationCount()>0);
 }
@@ -9329,6 +9410,27 @@ function setTheme(theme) {
 // ── CHANGELOG ──
 const CHANGELOG = [
   {
+    version: '0.13.00',
+    date: 'Dec 7, 2026',
+    type: 'major',
+    items: [
+      'Catch up for repeating items. A repeating to-do or reminder that is overdue now shows a small Catch up button (also in the press-and-hold menu). One tap finishes it and jumps straight to its next upcoming date, so a weekly item that is 10 weeks behind is current again right away instead of needing 10 taps. If extra overdue copies of the same item exist, they are merged into that one tap.',
+      'Select mode on To-Dos and Reminders. Tap Select (top right), or choose Select multiple from the press-and-hold menu. Tap rows to pick them, use Select all next to a section title (for example Overdue) or the Select all button at the bottom, then Complete, Defer or Delete the whole group. Completing a group catches every repeating item up automatically.',
+      'Everything here has an Undo, including bulk Delete. Repeats that have an end rule are respected: skipped dates count toward an \u201cafter N times\u201d limit, and a repeat whose end date has passed simply finishes.',
+      'Fix: a repeating to-do or reminder that belongs to a project now stays in that project after it repeats.',
+    ]
+  },
+  {
+    version: '0.12.01',
+    date: 'Nov 30, 2026',
+    type: 'minor',
+    items: [
+      'Reminders is calmer. US holidays only appear in All, Today and Upcoming once they are within 14 days. A new Holidays chip (it shows when holidays are on) lists the whole year, and searching for a holiday still finds it.',
+      'Anything else more than 30 days away moves into a collapsed Later group at the bottom of Upcoming. Tap its header to open it, and a search always shows its matches.',
+      'Fix: a holiday that has already passed no longer counts as overdue, so it no longer appears in the red Needs Attention card on Home. Holidays also no longer light the dot on the Reminders tab, since there is nothing to do on them.',
+    ]
+  },
+  {
     version: '0.12.00',
     date: 'Nov 30, 2026',
     type: 'major',
@@ -11306,6 +11408,202 @@ function nthWeekdayOfMonth(year, month, weekday, position) {
     return new Date(year, month, targetDate - 7);
   }
   return new Date(year, month, targetDate);
+}
+
+// ═══ CATCH UP + SELECT MODE (v0.13.00) ═══
+// "Catch up" finishes a repeating item AND moves it forward to its next occurrence that is not
+// already over, in one step. Normal completion only advances ONE step from the old date, so an item
+// that is weeks behind stays overdue after each tap. Select mode runs Complete / Defer / Delete on
+// many items at once; in a bulk Complete every repeating item is caught up automatically.
+const _sel={todos:new Set(),reminders:new Set()};
+const _selMode={todos:false,reminders:false};
+let _selSecs={todos:{},reminders:{}};          // section label -> ids, rebuilt on every render (only while select mode is on)
+const SEL_BOX='<span class="sel-box"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>';
+function selKind(){return view==='reminders'?'reminders':'todos';}
+function selArr(k){return k==='todos'?S.todos:S.reminders;}
+function selYMD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function selAddDays(ds,n){const d=parseLocalDate(ds);d.setDate(d.getDate()+n);return selYMD(d);}
+function selIsRepeat(x){return !!x.recur&&x.recur!=='none';}
+function selOver(k,x){return k==='todos'?!!(x.date&&x.date<td()):isRemOverdue(x);}
+function selSpan(k,x){return(k==='reminders'&&x.endDate&&x.endDate!==x.date)?Math.floor((parseLocalDate(x.endDate)-parseLocalDate(x.date))/86400000):0;}
+function selSeriesKey(k,x){return[k,x.ownerUsername||'',(x.title||'').trim().toLowerCase(),x.time||'',JSON.stringify(x.recur)].join('|');}
+function selNoun(k,n){return k==='todos'?(n===1?'to-do':'to-dos'):(n===1?'reminder':'reminders');}
+
+// Completes `x` (plus any other open, overdue copies of the same repeating item) and schedules ONE
+// successor on the first occurrence that is not over yet. Honors the repeat's end rule: skipped
+// occurrences count toward an "after N times" limit, and a series whose end date has passed just stops.
+// Everything needed to undo is appended to `log`.
+function catchUpOne(k,x,log){
+  const arr=selArr(k),today=td(),type=k==='todos'?'todo':'rem',res={completedIds:[],spawned:null,skipped:0,ended:false};
+  let group=[x];
+  if(selIsRepeat(x)&&selOver(k,x)){
+    const key=selSeriesKey(k,x);
+    arr.forEach(o=>{if(o!==x&&!o.completed&&selIsRepeat(o)&&canSeeItem(o)&&selOver(k,o)&&selSeriesKey(k,o)===key)group.push(o);});
+  }
+  const head=group.reduce((a,b)=>((b.date||'')>(a.date||'')?b:a),group[0]);
+  group.forEach(o=>{
+    log.snaps.push({id:o.id,json:JSON.stringify(o)});
+    o.completed=true;o.completedAt=Date.now();o.paused=false;
+    cancelDueTimeSchedule(type,o.id);
+    res.completedIds.push(o.id);
+  });
+  if(!selIsRepeat(head)||!head.date)return res;
+  const rec=head.recur,endRule=(rec&&typeof rec==='object'&&rec.end)?rec.end:null,span=selSpan(k,head);
+  const isEnded=(d,o)=>!!endRule&&((endRule.type==='count'&&o>endRule.value)||(endRule.type==='date'&&d&&d>endRule.value));
+  let date=nextDate(head.date,rec),occ=(head.recurOccurrenceNumber||1)+1,guard=0;
+  while(date&&!isEnded(date,occ)&&(span?selAddDays(date,span):date)<today&&guard++<5000){date=nextDate(date,rec);occ++;res.skipped++;}
+  if(!date||isEnded(date,occ)){res.ended=true;return res;}
+  let nx;
+  if(k==='todos'){
+    nx={id:gid(),title:head.title,date:date,time:head.time||'',notes:head.notes||'',priority:head.priority,recur:rec,recurOccurrenceNumber:occ,completed:false,subtasks:(head.subtasks||[]).map(st=>({id:gid(),text:st.text,completed:false})),projectId:head.projectId||null,createdAt:Date.now(),ownerUsername:head.ownerUsername||S.myUsername||'',sharedWith:[...(head.sharedWith||[])]};
+  }else{
+    nx={id:gid(),title:head.title,date:date,endDate:span?selAddDays(date,span):null,time:head.time||'',notes:head.notes||'',recur:rec,recurOccurrenceNumber:occ,completed:false,projectId:head.projectId||null,createdAt:Date.now(),ownerUsername:head.ownerUsername||S.myUsername||'',sharedWith:[...(head.sharedWith||[])]};
+    if(head.priority)nx.priority=head.priority;
+  }
+  arr.push(nx);log.spawned.push(nx.id);res.spawned=nx;
+  const nt=k==='todos'?'todo':'reminder';
+  (S.notes||[]).forEach(n=>{if(n.linkedTo&&n.linkedTo.type===nt&&group.some(o=>o.id===n.linkedTo.id)){log.notes.push({n:n,from:n.linkedTo.id});n.linkedTo.id=nx.id;}});
+  return res;
+}
+function selNewLog(k){return{kind:k,snaps:[],spawned:[],notes:[]};}
+function selUndoLog(log){
+  const arr=selArr(log.kind);
+  log.spawned.forEach(id=>{const i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);recordTombstone(log.kind,id);});
+  log.snaps.forEach(sn=>{const i=arr.findIndex(x=>x.id===sn.id);if(i>=0)arr[i]=JSON.parse(sn.json);});
+  log.notes.forEach(m=>{m.n.linkedTo.id=m.from;});
+  try{syncDueTimeSchedules();}catch(_){}
+  save();selRerender(log.kind);renderDash();tabs();
+}
+function selRerender(k){if(k==='todos')renderTodos();else renderRem();}
+
+// One repeating item: finish it and jump to its next upcoming date.
+function catchUpSingle(k,id){
+  const x=selArr(k).find(o=>o.id===id);if(!x||x.completed)return;
+  const log=selNewLog(k),r=catchUpOne(k,x,log);
+  haptic('success');
+  try{syncDueTimeSchedules();}catch(_){}
+  save();
+  const extra=r.completedIds.length-1;
+  const msg=r.ended?'Caught up \u00b7 repeat finished':('Caught up \u00b7 next '+fmtD(r.spawned?r.spawned.date:'')+(r.skipped?' \u00b7 skipped '+r.skipped+' missed':'')+(extra?' \u00b7 merged '+extra+' copies':''));
+  setTimeout(()=>{selRerender(k);renderDash();tabs();},50);
+  showUndoToast(msg,()=>selUndoLog(log));
+}
+
+// ── Select mode ──
+function selToggleMode(k){
+  _selMode[k]=!_selMode[k];_sel[k].clear();
+  haptic('light');
+  selRerender(k);
+}
+function selEnter(k,id){_selMode[k]=true;_sel[k].clear();if(id)_sel[k].add(id);selRerender(k);}
+function selExit(k){if(!_selMode[k])return;_selMode[k]=false;_sel[k].clear();selRerender(k);}
+function selTap(k,id){
+  if(_sel[k].has(id))_sel[k].delete(id);else _sel[k].add(id);
+  haptic('light');selRerender(k);
+}
+function selSecLink(k,label,ids){
+  if(!_selMode[k])return '';
+  _selSecs[k][label]=ids;
+  const all=ids.length&&ids.every(i=>_sel[k].has(i));
+  return '<button class="sel-link" onclick="event.stopPropagation();selSection(\''+k+'\',\''+label+'\')">'+(all?'Clear':'Select all')+'</button>';
+}
+function selSection(k,label){
+  const ids=_selSecs[k][label]||[];
+  const all=ids.length&&ids.every(i=>_sel[k].has(i));
+  ids.forEach(i=>{if(all)_sel[k].delete(i);else _sel[k].add(i);});
+  haptic('light');selRerender(k);
+}
+function selAllIds(k){const set=new Set();Object.values(_selSecs[k]).forEach(a=>a.forEach(i=>set.add(i)));return[...set];}
+function selAllToggle(){
+  const k=selKind(),ids=selAllIds(k),all=ids.length&&ids.every(i=>_sel[k].has(i));
+  ids.forEach(i=>{if(all)_sel[k].delete(i);else _sel[k].add(i);});
+  haptic('light');selRerender(k);
+}
+// Runs after every render of either tab: header button, subtitle, bottom bar.
+function selChrome(k){
+  const on=!!_selMode[k],cur=(k==='todos'?'todos':'reminders')===view;
+  const live=new Set(selAllIds(k));
+  if(on)[..._sel[k]].forEach(i=>{if(!live.has(i))_sel[k].delete(i);});   // drop anything that vanished (sync, deleted elsewhere)
+  const btn=document.getElementById(k==='todos'?'todo-sel-btn':'rem-sel-btn'),listEl=document.getElementById(k==='todos'?'todo-list':'rem-list');
+  if(btn){btn.textContent=on?'Done':'Select';btn.hidden=!(on||(listEl&&listEl.querySelector('.lv-row')));}
+  if(on){const sub=document.getElementById(k==='todos'?'todo-sub':'rem-sub');if(sub)sub.textContent=_sel[k].size?_sel[k].size+' selected':'Tap items to select';}
+  const anyOn=(_selMode.todos&&view==='todos')||(_selMode.reminders&&view==='reminders');
+  document.body.classList.toggle('sel-on',!!anyOn);
+  if(!(on&&cur))return;
+  const arr=selArr(k),items=[..._sel[k]].map(i=>arr.find(x=>x.id===i)).filter(Boolean),n=items.length;
+  const ids=selAllIds(k),all=ids.length&&ids.every(i=>_sel[k].has(i));
+  const rep=items.filter(x=>selIsRepeat(x)&&selOver(k,x)).length;
+  document.getElementById('sel-count').textContent=n+' selected';
+  document.getElementById('sel-all-btn').textContent=all?'Select none':'Select all';
+  document.getElementById('sel-hint').textContent=rep?rep+' repeating \u00b7 will jump to their next upcoming date':'';
+  ['complete','defer','delete'].forEach(a=>{document.getElementById('sel-btn-'+a).disabled=!n;});
+  document.getElementById('sel-btn-defer').textContent=items.some(x=>selOver(k,x))?'To today':'Defer';
+}
+function selDo(action){
+  const k=selKind(),arr=selArr(k);
+  const items=[..._sel[k]].map(i=>arr.find(x=>x.id===i)).filter(x=>x&&!x.completed);
+  if(!items.length)return;
+  if(action==='complete')selBulkComplete(k,items);
+  else if(action==='defer')selBulkDefer(k,items);
+  else if(action==='delete')selBulkDelete(k,items);
+}
+function selBulkComplete(k,items){
+  const log=selNewLog(k);let n=0,jumped=0,skipped=0,ended=0;
+  items.forEach(x=>{
+    if(x.completed)return;                   // already swept in as a duplicate of an earlier item
+    const rep=selIsRepeat(x),r=catchUpOne(k,x,log);
+    n++;
+    if(rep){if(r.spawned)jumped++;else if(r.ended)ended++;}
+    skipped+=r.skipped;
+  });
+  haptic('success');
+  try{syncDueTimeSchedules();}catch(_){}
+  save();
+  _selMode[k]=false;_sel[k].clear();
+  selRerender(k);renderDash();tabs();
+  showUndoToast('Completed '+n+(jumped?' \u00b7 '+jumped+' repeating moved ahead':'')+(ended?' \u00b7 '+ended+' finished':''),()=>selUndoLog(log));
+}
+function selBulkDefer(k,items){
+  const today=td(),snaps=[];let moved=0;
+  items.forEach(x=>{
+    if(x.isHoliday)return;
+    snaps.push({id:x.id,date:x.date,endDate:x.endDate});
+    const span=selSpan(k,x),over=selOver(k,x);
+    if(over){x.date=today;if(k==='reminders'&&span)x.endDate=selAddDays(today,span);}
+    else{const base=x.date||today;x.date=selAddDays(base,1);if(k==='reminders'&&x.endDate)x.endDate=selAddDays(x.endDate,1);}
+    moved++;
+  });
+  if(!moved){toast('Holidays can\u2019t be deferred');return;}
+  haptic('medium');
+  try{syncDueTimeSchedules();}catch(_){}
+  save();
+  _selMode[k]=false;_sel[k].clear();
+  selRerender(k);renderDash();tabs();
+  showUndoToast('Deferred '+moved+' '+selNoun(k,moved),()=>{
+    const arr=selArr(k);
+    snaps.forEach(sn=>{const x=arr.find(o=>o.id===sn.id);if(!x)return;x.date=sn.date;if(sn.endDate===undefined)delete x.endDate;else x.endDate=sn.endDate;});
+    try{syncDueTimeSchedules();}catch(_){}
+    save();selRerender(k);renderDash();tabs();
+  });
+}
+function selBulkDelete(k,items){
+  const n=items.length;
+  if(!confirm('Delete '+n+' '+selNoun(k,n)+'?'))return;
+  const arr=selArr(k),type=k==='todos'?'todo':'rem';
+  const removed=items.map(x=>({item:x,index:arr.findIndex(o=>o.id===x.id)})).sort((a,b)=>a.index-b.index);
+  const ids=new Set(items.map(x=>x.id));
+  ids.forEach(id=>{cancelDueTimeSchedule(type,id);recordTombstone(k,id);});
+  const rest=arr.filter(x=>!ids.has(x.id));
+  if(k==='todos')S.todos=rest;else S.reminders=rest;
+  save();
+  _selMode[k]=false;_sel[k].clear();
+  selRerender(k);renderDash();tabs();
+  showUndoToast('Deleted '+n+' '+selNoun(k,n),()=>{
+    const cur=selArr(k);
+    removed.forEach(r=>{cur.splice(Math.min(r.index,cur.length),0,r.item);if(S._deletedIds&&S._deletedIds[k])delete S._deletedIds[k][r.item.id];});
+    try{syncDueTimeSchedules();}catch(_){}
+    save();selRerender(k);renderDash();tabs();
+  });
 }
 
 function nextDate(ds, recur) {
