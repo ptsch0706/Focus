@@ -300,6 +300,31 @@ nav.tabs button.has-alert .tab-dot{opacity:1;}
 .tv-sep{color:var(--ink-mute);}
 .tv-pri{flex-shrink:0;align-self:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--pri-high-soft);color:var(--pri-high);}
 .lv-sec.tv-ov{color:var(--pri-high);}
+/* v0.14.00 calendar import */
+.cal-grp{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;}
+.cal-grp-h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-soft);}
+.cal-grp-h .t{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--ink);}
+.cal-grp-h .s{font-size:12px;color:var(--ink-soft);font-weight:400;margin-top:1px;}
+.cal-ev{display:flex;gap:10px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--line-soft);font-size:14px;color:var(--ink);}
+.cal-ev:last-child{border-bottom:none;}
+.cal-ev .w{flex:0 0 82px;font-size:12px;color:var(--ink-soft);}
+.cal-ev .n{flex:1;min-width:0;word-break:break-word;}
+.cal-tag{flex-shrink:0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);}
+.cal-tag.new{color:var(--cyan);border-color:var(--cyan);}
+.cal-tag.upd{color:var(--pri-med);border-color:var(--pri-med);}
+.cal-ev.tap{cursor:pointer;}
+.cal-ev.inert{opacity:.5;}
+.cal-box{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink-mute);flex-shrink:0;display:flex;align-items:center;justify-content:center;align-self:center;transition:background .15s,border-color .15s;}
+.cal-box svg{width:12px;height:12px;stroke-width:3.5;color:var(--on-accent);opacity:0;}
+.cal-box.on{background:var(--cyan);border-color:var(--cyan);}
+.cal-box.on svg{opacity:1;}
+.cal-box.ph{border-color:transparent;}
+.cal-bulk{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink);margin:0 2px 10px;}
+.cal-bulk button{background:none;border:none;color:var(--cyan);font-family:inherit;font-size:13px;font-weight:600;padding:4px 0 4px 14px;cursor:pointer;}
+.cal-note{font-size:13px;color:var(--ink-soft);line-height:1.45;margin:0 0 14px;}
+.cal-prompt{width:100%;min-height:240px;box-sizing:border-box;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg-elev);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;}
+.cal-steps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.55;color:var(--ink);}
+
 /* v0.13.00 select mode + catch up */
 .sel-top{background:none;border:none;color:var(--cyan);font-family:inherit;font-size:15px;font-weight:600;padding:8px 2px 8px 12px;cursor:pointer;flex-shrink:0;}
 .sel-top[hidden]{display:none;}
@@ -553,7 +578,7 @@ body.ldv-noselect{-webkit-user-select:none;user-select:none;}
 
 /* TOAST */
 .toast-wrap{position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%);z-index:300;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;}
-.toast{background:var(--bg-raised);border:1px solid var(--line);border-radius:20px;padding:10px 18px;font-size:13px;font-weight:500;color:var(--ink);box-shadow:var(--shadow-lg);white-space:nowrap;animation:tIn .25s cubic-bezier(.34,1.56,.64,1);pointer-events:auto;}
+.toast{background:var(--bg-raised);border:1px solid var(--line);border-radius:20px;padding:10px 18px;font-size:13px;font-weight:500;color:var(--ink);box-shadow:var(--shadow-lg);white-space:normal;text-align:center;animation:tIn .25s cubic-bezier(.34,1.56,.64,1);pointer-events:auto;}
 
 /* PULL TO REFRESH — reconnects the live sync listener and gives a brief,
    honest confirmation. Since sync is a real-time Firestore listener (not
@@ -1126,7 +1151,7 @@ input.has-mention, .note-title-input.has-mention {
 .swipe-content{
   position:relative;
   background:transparent;
-  transition:transform .25s cubic-bezier(.32,.72,0,1);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
   will-change:transform;
   z-index:2;
   flex:1;
@@ -2002,6 +2027,14 @@ html.light .sheet-foot{background:#f8fafc;}
   </div>
 </div>
 
+<!-- CALENDAR IMPORT MODAL (v0.14.00) -->
+<div class="modal-backdrop" id="modal-cal">
+  <div class="modal"><div class="modal-handle-zone"><div class="modal-handle"></div></div>
+    <div class="modal-header"><div class="modal-title" id="cal-title">Calendar</div><button class="btn-icon" onclick="closeModal('modal-cal')"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body" id="cal-body"></div>
+  </div>
+</div>
+
 <!-- Firebase config — lives in a separate file so it survives app updates. See SETUP-FIREBASE.md -->
 <script>window.FB_CONFIG = null;</script>
 <script src="firebase-config.js" onerror="console.info('firebase-config.js not loaded — sync disabled')"></script>
@@ -2764,7 +2797,7 @@ function tvCloseSwipe(){
   if(_tvOpenRow){const r=_tvOpenRow;r.style.transform='';_tvOpenRow=null;tvDeactivate(r);}
 }
 function tvDeactivate(row){
-  setTimeout(()=>{if(row!==_tvOpenRow&&row.parentElement)row.parentElement.classList.remove('lv-active');},260);
+  setTimeout(()=>{if(row!==_tvOpenRow&&row.parentElement)row.parentElement.classList.remove('lv-active');},460);
 }
 function tvOpen(id){
   if(Date.now()-_tvLpAt<700)return; // swallow the click after a long-press / swipe
@@ -2829,7 +2862,7 @@ function tvInitGestures(){
       if(_tvTouch.mode==='swipe'){_tvTouch.row.classList.add('dragging');_tvTouch.row.parentElement.classList.add('lv-active');}
     }
     if(_tvTouch.mode==='swipe'){
-      const x=Math.max(-TV_SWIPE_W-24,Math.min(0,_tvTouch.base+dx));
+      const x=swElastic(_tvTouch.base+dx,TV_SWIPE_W);swSample(_tvTouch,p.clientX);
       _tvTouch.row.style.transform='translateX('+x+'px)';
       _tvTouch.dx=x;
     }
@@ -2839,15 +2872,15 @@ function tvInitGestures(){
     const T=_tvTouch;_tvTouch=null;
     if(!T||T.mode!=='swipe')return;
     T.row.classList.remove('dragging');
-    if(T.dx<-(TV_SWIPE_W/2)){
+    const sd=swShouldOpen(T,TV_SWIPE_W);
+    if(sd.open){
       if(_tvOpenRow&&_tvOpenRow!==T.row)tvCloseSwipe();
-      T.row.style.transform='translateX('+(-TV_SWIPE_W)+'px)';
       _tvOpenRow=T.row;
     }else{
-      T.row.style.transform='';
       if(_tvOpenRow===T.row)_tvOpenRow=null;
       tvDeactivate(T.row);
     }
+    swSettle(T.row,sd.open,TV_SWIPE_W,sd.v);
     _tvLpAt=Date.now()-400;
   },{passive:true});
   el.addEventListener('touchcancel',()=>{
@@ -2867,6 +2900,30 @@ function ghdr(label,count,isOv=false){return`<div class="grp-hdr ${isOv?'ov':''}
 function emptyHTML(title,sub){return`<div class="empty-state"><div class="empty-icon" style="background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div>`;}
 
 // ── SWIPE ACTIONS ON TODO / REMINDER ROWS ──
+// ═══ SWIPE FEEL (v0.13.01) ═══
+// Shared by the To-Dos, Reminders, Lists and Notes rows. The row follows the finger 1:1, resists like
+// rubber past its end, and on release uses the finger's SPEED, not just how far it moved: a quick flick
+// opens (or closes) the row even from a short push, and it glides to rest instead of snapping.
+function swElastic(x,W){if(x<-W)return -W-Math.min(36,(-W-x)*0.35);if(x>0)return Math.min(14,x*0.25);return x;}
+function swSample(T,cx){const now=performance.now(),h=T.hist||(T.hist=[]);h.push({x:cx,t:now});while(h.length>2&&now-h[0].t>110)h.shift();}
+function swVelocity(T){            // px per ms, negative = moving left; 0 if the finger had stopped before lifting
+  const h=T.hist;if(!h||h.length<2)return 0;
+  const a=h[0],b=h[h.length-1],dt=b.t-a.t;
+  if(dt<=0||performance.now()-b.t>100)return 0;
+  return(b.x-a.x)/dt;
+}
+function swShouldOpen(T,W){
+  const v=swVelocity(T);
+  if(Math.abs(v)>=0.3)return{open:v<0,v};            // a flick decides on its own
+  return{open:(T.dx+v*200)<-(W*0.4),v};               // slow drag: past 40% of the way opens
+}
+function swSettle(row,open,W,v){
+  const dur=Math.max(.22,Math.min(.42,.42-Math.abs(v)*.14));
+  row.style.transition='transform '+dur+'s cubic-bezier(.22,1,.36,1)';
+  row.style.transform=open?'translateX('+(-W)+'px)':'';
+  clearTimeout(row._swT);row._swT=setTimeout(()=>{row.style.transition='';},dur*1000+40);
+}
+
 function makeSwipeable(wrapEl, opts) {
   // opts: { onComplete, onDefer, onDelete, itemType, itemId }
   const content = wrapEl.querySelector('.swipe-content');
@@ -2966,8 +3023,9 @@ function makeSwipeable(wrapEl, opts) {
       return;
     }
 
-    // Left swipe past threshold reveals actions
-    if (currentX < -getActionsWidth() / 2) {
+    // Left swipe past threshold reveals actions; a quick flick left reveals them from a short push
+    const flick = dt < 280 && dx < -36;
+    if (flick || currentX < -getActionsWidth() * 0.4) {
       reveal();
     } else {
       reset(true);
@@ -3353,7 +3411,7 @@ function lvSectionHTML(label, count, collapseFn, collapsed) {
 // The Pin/Delete layer sits behind the row; keep it hidden unless a row is mid-swipe
 // or open, so its colors never peek out at the rounded group corners.
 function lvDeactivate(row) {
-  setTimeout(() => { if (row !== _lvOpenRow && row.parentElement) row.parentElement.classList.remove('lv-active'); }, 260);
+  setTimeout(() => { if (row !== _lvOpenRow && row.parentElement) row.parentElement.classList.remove('lv-active'); }, 460);
 }
 function lvCloseSwipe() {
   if (_lvOpenRow) { const r = _lvOpenRow; r.style.transform = ''; _lvOpenRow = null; lvDeactivate(r); }
@@ -3398,7 +3456,7 @@ function initListGestures() {
       if (_lvTouch.mode === 'swipe') { _lvTouch.row.classList.add('dragging'); _lvTouch.row.parentElement.classList.add('lv-active'); }
     }
     if (_lvTouch.mode === 'swipe') {
-      const x = Math.max(-LV_SWIPE_W - 24, Math.min(0, _lvTouch.base + dx));
+      const x = swElastic(_lvTouch.base + dx, LV_SWIPE_W); swSample(_lvTouch, p.clientX);
       _lvTouch.row.style.transform = 'translateX(' + x + 'px)';
       _lvTouch.dx = x;
     }
@@ -3408,15 +3466,15 @@ function initListGestures() {
     const T = _lvTouch; _lvTouch = null;
     if (!T || T.mode !== 'swipe') return;
     T.row.classList.remove('dragging');
-    if (T.dx < -(LV_SWIPE_W / 2)) {
+    const sd = swShouldOpen(T, LV_SWIPE_W);
+    if (sd.open) {
       if (_lvOpenRow && _lvOpenRow !== T.row) lvCloseSwipe();
-      T.row.style.transform = 'translateX(' + (-LV_SWIPE_W) + 'px)';
       _lvOpenRow = T.row;
     } else {
-      T.row.style.transform = '';
       if (_lvOpenRow === T.row) _lvOpenRow = null;
       lvDeactivate(T.row);
     }
+    swSettle(T.row, sd.open, LV_SWIPE_W, sd.v);
     _lvLpAt = Date.now() - 400; // block the click for ~300ms after a swipe
   }, { passive: true });
   el.addEventListener('touchcancel', () => {
@@ -4955,6 +5013,7 @@ function rvRowHTML(r){
   const ln=getLinkedNotes('reminder',id);
   if(ln.length)parts.push('<span>'+ico('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>')+ln.length+'</span>');
   if(r.isHoliday&&rf!=='holidays')parts.push('<span>🎆 Holiday</span>');
+  if(r.calSource&&r.calSource.calendar)parts.push('<span>📅 '+esc(r.calSource.calendar)+'</span>');
   if(r.paused)parts.push('<span>⏸ Paused</span>');
   const sub=parts.join('<span class="tv-sep">·</span>');
   const notesLine=r.notes?'<div class="lv-row-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.notes)+'</div>':'';
@@ -5047,7 +5106,7 @@ function rvCloseSwipe(){
   if(_rvOpenRow){const r=_rvOpenRow;r.style.transform='';_rvOpenRow=null;rvDeactivate(r);}
 }
 function rvDeactivate(row){
-  setTimeout(()=>{if(row!==_rvOpenRow&&row.parentElement)row.parentElement.classList.remove('lv-active');},260);
+  setTimeout(()=>{if(row!==_rvOpenRow&&row.parentElement)row.parentElement.classList.remove('lv-active');},460);
 }
 function rvOpen(id){
   if(Date.now()-_rvLpAt<700)return; // swallow the click after a long-press / swipe
@@ -5112,7 +5171,7 @@ function rvInitGestures(){
       if(_rvTouch.mode==='swipe'){_rvTouch.row.classList.add('dragging');_rvTouch.row.parentElement.classList.add('lv-active');}
     }
     if(_rvTouch.mode==='swipe'){
-      const x=Math.max(-RV_SWIPE_W-24,Math.min(0,_rvTouch.base+dx));
+      const x=swElastic(_rvTouch.base+dx,RV_SWIPE_W);swSample(_rvTouch,p.clientX);
       _rvTouch.row.style.transform='translateX('+x+'px)';
       _rvTouch.dx=x;
     }
@@ -5122,15 +5181,15 @@ function rvInitGestures(){
     const T=_rvTouch;_rvTouch=null;
     if(!T||T.mode!=='swipe')return;
     T.row.classList.remove('dragging');
-    if(T.dx<-(RV_SWIPE_W/2)){
+    const sd=swShouldOpen(T,RV_SWIPE_W);
+    if(sd.open){
       if(_rvOpenRow&&_rvOpenRow!==T.row)rvCloseSwipe();
-      T.row.style.transform='translateX('+(-RV_SWIPE_W)+'px)';
       _rvOpenRow=T.row;
     }else{
-      T.row.style.transform='';
       if(_rvOpenRow===T.row)_rvOpenRow=null;
       rvDeactivate(T.row);
     }
+    swSettle(T.row,sd.open,RV_SWIPE_W,sd.v);
     _rvLpAt=Date.now()-400;
   },{passive:true});
   el.addEventListener('touchcancel',()=>{
@@ -5452,6 +5511,17 @@ function renderSett(){
     +'<div class="sett-chev"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="9 18 15 12 9 6"/></svg></div>'
     +'</button>'
     +'</div>'
+
+    // ═══ CALENDAR: import events from a file Claude makes from Apple Calendar ═══
+    +'<div class="section-label">Calendar</div>'
+    +'<div class="sett-group"><button class="sett-row" onclick="calPickFile()">'
+    +'<div class="sett-icon" style="background:var(--reminder-soft);color:var(--reminder)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>'
+    +'<div class="sett-text"><div class="sett-label">Import calendar events</div><div class="sett-sub">'+calLastLabel()+'</div></div>'
+    +'</button>'
+    +'<button class="sett-row" onclick="openCalPrompt()">'
+    +'<div class="sett-icon" style="background:var(--cyan-soft);color:var(--cyan)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>'
+    +'<div class="sett-text"><div class="sett-label">Calendar update prompt</div><div class="sett-sub">Copy what to ask Claude, and set a monthly reminder</div></div>'
+    +'</button></div>'
 
     // ═══ DATA: Export, Import, Email Forwarding, then Clear All (destructive, last) ═══
     +'<div class="section-label">Data</div>'
@@ -7171,7 +7241,7 @@ function nvCloseSwipe() {
   if (_nvOpenRow) { const r = _nvOpenRow; r.style.transform = ''; _nvOpenRow = null; nvDeactivate(r); }
 }
 function nvDeactivate(row) {
-  setTimeout(() => { if (row !== _nvOpenRow && row.parentElement) row.parentElement.classList.remove('lv-active'); }, 260);
+  setTimeout(() => { if (row !== _nvOpenRow && row.parentElement) row.parentElement.classList.remove('lv-active'); }, 460);
 }
 function nvOpen(id) {
   if (Date.now() - _nvLpAt < 700) return; // swallow the click that follows a long-press / swipe
@@ -7273,7 +7343,7 @@ function nvInitGestures() {
       if (_nvTouch.mode === 'swipe') { _nvTouch.row.classList.add('dragging'); _nvTouch.row.parentElement.classList.add('lv-active'); }
     }
     if (_nvTouch.mode === 'swipe') {
-      const x = Math.max(-NV_SWIPE_W - 24, Math.min(0, _nvTouch.base + dx));
+      const x = swElastic(_nvTouch.base + dx, NV_SWIPE_W); swSample(_nvTouch, p.clientX);
       _nvTouch.row.style.transform = 'translateX(' + x + 'px)';
       _nvTouch.dx = x;
     }
@@ -7283,15 +7353,15 @@ function nvInitGestures() {
     const T = _nvTouch; _nvTouch = null;
     if (!T || T.mode !== 'swipe') return;
     T.row.classList.remove('dragging');
-    if (T.dx < -(NV_SWIPE_W / 2)) {
+    const sd = swShouldOpen(T, NV_SWIPE_W);
+    if (sd.open) {
       if (_nvOpenRow && _nvOpenRow !== T.row) nvCloseSwipe();
-      T.row.style.transform = 'translateX(' + (-NV_SWIPE_W) + 'px)';
       _nvOpenRow = T.row;
     } else {
-      T.row.style.transform = '';
       if (_nvOpenRow === T.row) _nvOpenRow = null;
       nvDeactivate(T.row);
     }
+    swSettle(T.row, sd.open, NV_SWIPE_W, sd.v);
     _nvLpAt = Date.now() - 400; // block the click for ~300ms after a swipe
   }, { passive: true });
   el.addEventListener('touchcancel', () => {
@@ -9118,6 +9188,7 @@ function importData() {
       try {
         const parsed = JSON.parse(ev.target.result);
         if (!parsed || typeof parsed !== 'object') throw new Error('Invalid backup file');
+        if (parsed.format === 'focus-calendar') { toast('That is a calendar file. Use Settings › Calendar instead.', 'err'); return; }
         if (!confirm('Import this backup? Your current data will be REPLACED.\n\nItems in backup:\n' +
           ((parsed.todos||[]).length) + ' to-dos, ' +
           ((parsed.lists||[]).length) + ' lists, ' +
@@ -9409,6 +9480,32 @@ function setTheme(theme) {
 
 // ── CHANGELOG ──
 const CHANGELOG = [
+  {
+    version: '0.14.01',
+    date: 'Dec 7, 2026',
+    type: 'minor',
+    items: [
+      'Choose exactly which calendar events to import, every time. The import preview now has a tick circle on every event: tap a row to include or skip it, use Select all or None at the top, or flip a whole calendar with its switch. Events you skip are offered again as New on your next import. Items that are no longer in your calendar can be kept by unticking them.',
+    ]
+  },
+  {
+    version: '0.14.00',
+    date: 'Dec 7, 2026',
+    type: 'major',
+    items: [
+      'Import your calendar. Ask Claude (in the Claude phone app) to pull your Apple Calendar for the next 31 days and make a focus-calendar.json file. In Settings \u203a Calendar \u203a Import calendar events, pick that file, check the preview, and the events become Reminders with their date and time. Each one shows a small \u201c📅 calendar name\u201d tag.',
+      'Importing again is safe. Events already in Focus are recognised and skipped, events that moved or were renamed in your calendar are updated, anything you changed inside Focus is left alone, and events that were cancelled in your calendar can be removed in one step. You can turn whole calendars off (US Holidays starts off, since Focus has its own holiday switch). Everything has Undo.',
+      'Settings \u203a Calendar \u203a Calendar update prompt has the exact words to give Claude with a Copy button, plus a button that adds a monthly \u201cUpdate calendar in Focus\u201d reminder with the prompt saved inside it.',
+    ]
+  },
+  {
+    version: '0.13.01',
+    date: 'Dec 7, 2026',
+    type: 'minor',
+    items: [
+      'Swiping rows now has momentum. A quick flick opens (or closes) the Defer and Delete buttons even from a short push, and the row glides to rest instead of snapping. A slow drag now opens once you are about 40% of the way, instead of needing to pull it halfway across. If you pull past the end, the row resists like a rubber band and settles back. The same feel applies on To-Dos, Reminders, Lists and Notes.',
+    ]
+  },
   {
     version: '0.13.00',
     date: 'Dec 7, 2026',
@@ -11411,6 +11508,233 @@ function nthWeekdayOfMonth(year, month, weekday, position) {
   return new Date(year, month, targetDate);
 }
 
+// ═══ CALENDAR IMPORT (v0.14.00) ═══
+// Claude reads Apple Calendar (in the Claude phone app), makes a small file called focus-calendar.json,
+// and this screen turns it into Reminders. Each imported reminder remembers which calendar event it came
+// from, so importing again updates items instead of duplicating them, and an event that was cancelled in
+// your calendar can be cleaned up here too. Repeating events arrive as separate dated reminders (one per
+// occurrence in the window), so a monthly refresh keeps bringing in the next ones.
+const CAL_PROMPT=[
+  'Pull my Apple Calendar for Focus.',
+  '',
+  '1. Look up my events from right now through 31 days from today. Search all of my calendars, and then also search each calendar on its own, because some calendars come back empty when searched together.',
+  '2. Show me a short list of the events grouped by date, and tell me which calendars had nothing.',
+  '3. Create a file named focus-calendar.json and send it to me. Use exactly this format and nothing else:',
+  '',
+  '{"format":"focus-calendar","version":1,"from":"YYYY-MM-DD","to":"YYYY-MM-DD","events":[{"uid":"the event id","calendar":"calendar name","title":"event title","date":"YYYY-MM-DD","endDate":null,"time":"HH:MM","endTime":"HH:MM","allDay":false,"location":"","notes":"","repeats":null}]}',
+  '',
+  'Rules: "from" is today and "to" is the last day I searched. Dates are in my local time. "time" is 24-hour HH:MM, or "" for all-day events (and then allDay is true). "endDate" is the last day only for events that run more than one day, otherwise null. "repeats" is the repeat rule text if the event repeats, otherwise null. When a repeating event happens several times in the window, include each occurrence as its own entry with the same uid. Include every event, including holidays and birthdays.'
+].join('\n');
+let _cal=null;
+function calOkDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=parseLocalDate(v);return !isNaN(d.getTime())&&selYMD(d)===v;}
+function calTime(v){const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim());if(!m)return '';const h=+m[1],mi=+m[2];return(h>23||mi>59)?'':String(h).padStart(2,'0')+':'+m[2];}
+function calSig(x){return[x.title,x.date,x.endDate||'',x.time||''].join('|');}
+function calLastLabel(){
+  const l=S.calLastImport;
+  if(!l)return 'Upload the focus-calendar.json file Claude makes';
+  return 'Last import '+new Date(l.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+l.added+' added'+(l.updated?', '+l.updated+' updated':'')+(l.removed?', '+l.removed+' removed':'');
+}
+function calParse(text){
+  let o;
+  try{o=JSON.parse(text);}catch(e){throw new Error('That file is not valid JSON.');}
+  if(Array.isArray(o))o={events:o};
+  if(!o||typeof o!=='object'||!Array.isArray(o.events))throw new Error('No events found. This should be the focus-calendar.json file Claude made.');
+  if(o.format&&o.format!=='focus-calendar')throw new Error('That is a different kind of file.');
+  const evs=[],seen=new Set();let skipped=0;
+  o.events.forEach(raw=>{
+    if(!raw||typeof raw!=='object'){skipped++;return;}
+    const title=String(raw.title||'').trim(),date=calOkDate(raw.date)?raw.date:null;
+    if(!title||!date){skipped++;return;}
+    const endDate=(calOkDate(raw.endDate)&&raw.endDate>date)?raw.endDate:null;
+    const time=raw.allDay?'':calTime(raw.time);
+    const e={uid:raw.uid?String(raw.uid):'',calendar:String(raw.calendar||'Calendar').trim()||'Calendar',title,date,endDate,time,endTime:time?calTime(raw.endTime):'',location:String(raw.location||'').trim(),notes:String(raw.notes||'').trim(),repeats:raw.repeats?String(raw.repeats):null};
+    e.key=(e.uid?e.uid:'t:'+title.toLowerCase())+'|'+date+(e.uid?'':'|'+time);
+    if(seen.has(e.key)){skipped++;return;}
+    seen.add(e.key);evs.push(e);
+  });
+  if(!evs.length)throw new Error('The file has no usable events.');
+  return{from:calOkDate(o.from)?o.from:null,to:calOkDate(o.to)?o.to:null,events:evs,skipped};
+}
+function calPickFile(){
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=ev=>{
+      try{
+        const p=calParse(ev.target.result);
+        p.fileName=f.name;calInit(p);
+        _cal=p;calRender();openModal('modal-cal');
+      }catch(err){toast(err.message,'err');}
+    };
+    rd.readAsText(f);
+  };
+  input.click();
+}
+function calExisting(e){return S.reminders.find(r=>r.calSource&&r.calSource.key===e.key);}
+function calStatus(e){
+  if((e.endDate||e.date)<td())return 'past';
+  const ex=calExisting(e);
+  if(!ex)return 'new';
+  if(ex.completed)return 'done';
+  if(calSig(ex)!==ex.calSource.sig)return 'edited';     // changed in Focus since the last import: leave it alone
+  return calSig(ex)===calSig(e)?'same':'update';
+}
+function calInit(p){
+  // Every event Focus can act on (new or changed) starts ticked, except calendars Focus already covers itself
+  // (US Holidays has its own switch in Settings). Tap any row to tick or untick it.
+  p.sel={};p.goneSel={};
+  p.events.forEach(e=>{const st=calStatus(e);p.sel[e.key]=(st==='new'||st==='update')&&!/holiday/i.test(e.calendar);});
+  calGone(p).forEach(r=>{p.goneSel[r.id]=true;});
+}
+function calActionable(e){const st=calStatus(e);return st==='new'||st==='update';}
+function calGone(p){
+  p=p||_cal;if(!p||!p.from||!p.to)return[];
+  const keys=new Set(p.events.map(e=>e.key)),cals=new Set(p.events.map(e=>e.calendar)),today=td();
+  return S.reminders.filter(r=>r.calSource&&!r.completed&&cals.has(r.calSource.calendar)&&r.date>=p.from&&r.date>=today&&r.date<=p.to&&!keys.has(r.calSource.key));
+}
+function calShort(ds){return parseLocalDate(ds).toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function calRepeatText(rr){
+  const m=k=>{const x=new RegExp('(?:^|;)'+k+'=([^;]*)').exec(rr||'');return x?x[1]:'';};
+  const f=m('FREQ'),n=parseInt(m('INTERVAL')||'1',10)||1;
+  const unit={DAILY:'day',WEEKLY:'week',MONTHLY:'month',YEARLY:'year'}[f];
+  if(!unit)return 'repeats';
+  if(n===1)return {DAILY:'daily',WEEKLY:'weekly',MONTHLY:'monthly',YEARLY:'yearly'}[f];
+  return 'every '+n+' '+unit+'s';
+}
+function calEvWhen(e){return calShort(e.date)+(e.endDate?' → '+calShort(e.endDate):'')+(e.time?' · '+fmtT(e.time):'');}
+function calCounts(){
+  const p=_cal;let add=0,upd=0,gone=0;
+  p.events.forEach(e=>{if(!p.sel[e.key])return;const st=calStatus(e);if(st==='new')add++;else if(st==='update')upd++;});
+  calGone(p).forEach(r=>{if(p.goneSel[r.id])gone++;});
+  return{add,upd,gone};
+}
+function calRender(){
+  const p=_cal;if(!p)return;
+  const sc=document.querySelector('#modal-cal .modal'),top=sc?sc.scrollTop:0;
+  document.getElementById('cal-title').textContent='Import calendar';
+  const cals=[];p.events.forEach(e=>{if(!cals.includes(e.calendar))cals.push(e.calendar);});
+  p._cals=cals;
+  const tag={new:'<span class="cal-tag new">New</span>',update:'<span class="cal-tag upd">Update</span>',same:'<span class="cal-tag">In Focus</span>',done:'<span class="cal-tag">Done</span>',edited:'<span class="cal-tag">Edited here</span>',past:'<span class="cal-tag">Past</span>'};
+  const box=on=>'<span class="cal-box'+(on?' on':'')+'"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>';
+  const total=p.events.filter(calActionable).length,picked=p.events.filter(e=>calActionable(e)&&p.sel[e.key]).length;
+  let h='<p class="cal-note">'+esc(p.fileName||'Calendar file')+' · '+p.events.length+' event'+(p.events.length===1?'':'s')+(p.from&&p.to?' · '+calShort(p.from)+' – '+calShort(p.to):'')+(p.skipped?' · '+p.skipped+' skipped (unreadable)':'')+'. Tap events to choose which ones to bring in as Reminders.</p>'
+    +'<div class="cal-bulk"><span>'+picked+' of '+total+' selected</span><span><button onclick="calSelectAll(true)">Select all</button><button onclick="calSelectAll(false)">None</button></span></div>';
+  cals.forEach((c,ci)=>{
+    const list=p.events.filter(e=>e.calendar===c).sort((a,b)=>(a.date+(a.time||'99'))<(b.date+(b.time||'99'))?-1:1);
+    const act=list.filter(calActionable),any=act.some(e=>p.sel[e.key]);
+    h+='<div class="cal-grp'+(any?'':' off')+'"><div class="cal-grp-h"><div class="t">'+esc(c)+'<div class="s">'+list.length+' event'+(list.length===1?'':'s')+(/holiday/i.test(c)?' · Focus has its own US Holidays switch':'')+'</div></div>'
+      +(act.length?'<label class="switch"><input type="checkbox" '+(any?'checked':'')+' onchange="calToggleCal('+ci+')"><span class="slider"></span></label>':'')+'</div>'
+      +list.map(e=>{
+        const ac=calActionable(e);
+        return '<div class="cal-ev'+(ac?' tap':' inert')+'"'+(ac?' onclick="calToggleEv('+p.events.indexOf(e)+')"':'')+'>'+(ac?box(!!p.sel[e.key]):'<span class="cal-box ph"></span>')+'<span class="w">'+esc(calEvWhen(e))+'</span><span class="n">'+esc(e.title)+'</span>'+tag[calStatus(e)]+'</div>';
+      }).join('')+'</div>';
+  });
+  const gone=calGone(p);
+  if(gone.length){
+    h+='<div class="cal-grp"><div class="cal-grp-h"><div class="t">No longer in your calendar<div class="s">Imported earlier, but not in this file. Ticked ones will be removed.</div></div></div>'
+      +gone.map(r=>'<div class="cal-ev tap" onclick="calToggleGone(\''+r.id+'\')">'+box(!!p.goneSel[r.id])+'<span class="w">'+esc(calShort(r.date))+'</span><span class="n">'+esc(r.title)+'</span><span class="cal-tag">Remove</span></div>').join('')+'</div>';
+  }
+  const c=calCounts(),n=c.add+c.upd+c.gone;
+  const label=n?('Import'+(c.add?' '+c.add+' new':'')+(c.upd?(c.add?' · ':' ')+c.upd+' update'+(c.upd>1?'s':''):'')+(c.gone?(c.add||c.upd?' · ':' ')+'remove '+c.gone:'')):'Nothing selected';
+  h+='<div class="sheet-foot"><button class="btn btn-ghost" onclick="closeModal(\'modal-cal\')">Cancel</button><button class="btn btn-primary btn-block" '+(n?'':'disabled ')+'onclick="calApply()">'+esc(label)+'</button></div>';
+  document.getElementById('cal-body').innerHTML=h;
+  if(sc)sc.scrollTop=top;
+}
+function calToggleEv(i){const p=_cal;if(!p||!p.events[i])return;const k=p.events[i].key;p.sel[k]=!p.sel[k];haptic('light');calRender();}
+function calToggleCal(i){
+  const p=_cal;if(!p)return;
+  const list=p.events.filter(e=>e.calendar===p._cals[i]&&calActionable(e)),any=list.some(e=>p.sel[e.key]);
+  list.forEach(e=>{p.sel[e.key]=!any;});
+  calRender();
+}
+function calSelectAll(on){const p=_cal;if(!p)return;p.events.forEach(e=>{if(calActionable(e))p.sel[e.key]=on;});Object.keys(p.goneSel).forEach(k=>{p.goneSel[k]=on;});calRender();}
+function calToggleGone(id){const p=_cal;if(!p)return;p.goneSel[id]=!p.goneSel[id];haptic('light');calRender();}
+function calNotes(e){
+  const bits=[];
+  if(e.location)bits.push('Location: '+e.location);
+  if(e.notes)bits.push(e.notes);
+  if(e.endTime&&e.time&&e.endTime!==e.time)bits.push('Ends '+fmtT(e.endTime));
+  if(e.repeats)bits.push('Repeats '+calRepeatText(e.repeats)+' in your calendar');
+  return bits.join('\n');
+}
+function calApply(){
+  const p=_cal;if(!p)return;
+  const added=[],snaps=[],removed=[];
+  p.events.forEach(e=>{
+    if(!p.sel[e.key])return;
+    const st=calStatus(e);
+    if(st==='new'){
+      const r={id:gid(),title:e.title,date:e.date,endDate:e.endDate||null,time:e.time||'',notes:calNotes(e),priority:'none',recur:'none',projectId:null,paused:false,completed:false,createdAt:Date.now(),calSource:{key:e.key,calendar:e.calendar,sig:calSig(e)}};
+      stampOwner(r);S.reminders.push(r);added.push(r.id);
+    }else if(st==='update'){
+      const ex=calExisting(e);
+      snaps.push(JSON.stringify(ex));
+      ex.title=e.title;ex.date=e.date;ex.endDate=e.endDate||null;ex.time=e.time||'';ex.calSource.sig=calSig(e);
+    }
+  });
+  {
+    const goneIds=new Set(calGone(p).filter(r=>p.goneSel[r.id]).map(r=>r.id));
+    S.reminders.forEach((r,i)=>{if(goneIds.has(r.id))removed.push({item:r,index:i});});
+    removed.forEach(x=>{cancelDueTimeSchedule('rem',x.item.id);recordTombstone('reminders',x.item.id);});
+    S.reminders=S.reminders.filter(r=>!goneIds.has(r.id));
+  }
+  S.calLastImport={at:Date.now(),added:added.length,updated:snaps.length,removed:removed.length};
+  try{syncDueTimeSchedules();}catch(_){}
+  save();
+  closeModal('modal-cal');_cal=null;
+  renderRem();renderDash();tabs();
+  if(document.getElementById('modal-settings').classList.contains('show'))renderSett();
+  haptic('success');
+  showUndoToast('Calendar imported · '+added.length+' added'+(snaps.length?' · '+snaps.length+' updated':'')+(removed.length?' · '+removed.length+' removed':''),()=>{
+    const addSet=new Set(added);
+    S.reminders=S.reminders.filter(r=>{if(addSet.has(r.id)){recordTombstone('reminders',r.id);return false;}return true;});
+    snaps.forEach(j=>{const o=JSON.parse(j),i=S.reminders.findIndex(r=>r.id===o.id);if(i>=0)S.reminders[i]=o;});
+    removed.forEach(x=>{S.reminders.splice(Math.min(x.index,S.reminders.length),0,x.item);if(S._deletedIds&&S._deletedIds.reminders)delete S._deletedIds.reminders[x.item.id];});
+    try{syncDueTimeSchedules();}catch(_){}
+    save();renderRem();renderDash();tabs();
+  });
+}
+// ── Prompt screen ──
+function openCalPrompt(){
+  document.getElementById('cal-title').textContent='Calendar update prompt';
+  const has=S.reminders.some(r=>r.isCalPrompt&&!r.completed);
+  document.getElementById('cal-body').innerHTML=
+    '<p class="cal-note">Your iPhone calendar can’t be read from inside Focus, but Claude can read it in the Claude phone app. Do this about once a month:</p>'
+    +'<ol class="cal-steps"><li>Copy the prompt below and paste it into a chat in the Claude app on your phone.</li><li>Claude lists your next month and sends you a file called focus-calendar.json. Save it to Files.</li><li>In Focus, open Settings › Calendar › Import calendar events and pick that file.</li></ol>'
+    +'<textarea class="cal-prompt" id="cal-prompt-text" readonly>'+esc(CAL_PROMPT)+'</textarea>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-bottom:8px">'
+    +'<button class="btn btn-primary btn-block" onclick="calCopyPrompt()">Copy prompt</button>'
+    +'<button class="btn btn-block" onclick="calAddReminder()">'+(has?'Monthly reminder is already set':'Add a monthly reminder to update')+'</button></div>';
+  openModal('modal-cal');
+}
+function calCopyPrompt(){
+  const done=()=>{toast('Prompt copied','ok');haptic('light');};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(CAL_PROMPT).then(done,()=>calCopyFallback(done));return;}
+  }catch(_){}
+  calCopyFallback(done);
+}
+function calCopyFallback(done){
+  const ta=document.getElementById('cal-prompt-text');if(!ta)return;
+  ta.removeAttribute('readonly');ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  let ok=false;try{ok=document.execCommand('copy');}catch(_){}
+  ta.setAttribute('readonly','');
+  if(ok)done();else toast('Press and hold in the box, then Select All and Copy','err');
+}
+function calAddReminder(){
+  if(S.reminders.some(r=>r.isCalPrompt&&!r.completed)){toast('You already have a monthly update reminder');return;}
+  const d=parseLocalDate(td());d.setDate(d.getDate()+21);
+  const r={id:gid(),title:'Update calendar in Focus',date:selYMD(d),endDate:null,time:'',
+    notes:'1. Paste the prompt below into the Claude app.\n2. Save the focus-calendar.json file it sends.\n3. Focus: Settings > Calendar > Import calendar events.\n\n'+CAL_PROMPT,
+    priority:'none',recur:'monthly',projectId:null,paused:false,completed:false,createdAt:Date.now(),isCalPrompt:true};
+  stampOwner(r);S.reminders.push(r);
+  save();renderRem();renderDash();tabs();
+  try{syncDueTimeSchedules();}catch(_){}
+  toast('Monthly reminder added','ok');
+  openCalPrompt();
+}
+
 // ═══ CATCH UP + SELECT MODE (v0.13.00) ═══
 // "Catch up" finishes a repeating item AND moves it forward to its next occurrence that is not
 // already over, in one step. Normal completion only advances ONE step from the old date, so an item
@@ -11733,7 +12057,7 @@ function attachSwipeDismiss(modalId) {
 
 // Attach to all modals when DOM ready
 function initSwipeDismiss() {
-  ['modal-picker','modal-todo','modal-list','modal-list-menu','modal-reminder','modal-settings','modal-note-link','modal-templates','modal-folder-manager','modal-quick-capture','modal-quicktag-manager','modal-list-item-menu','modal-list-card-menu','modal-note-card-menu','modal-todo-card-menu','modal-rem-card-menu','modal-note-details','modal-move-to-section','modal-list-recurrence','modal-share-picker','modal-paste-items','modal-project'].forEach(attachSwipeDismiss);
+  ['modal-picker','modal-todo','modal-list','modal-list-menu','modal-reminder','modal-settings','modal-note-link','modal-templates','modal-folder-manager','modal-quick-capture','modal-quicktag-manager','modal-list-item-menu','modal-list-card-menu','modal-note-card-menu','modal-cal','modal-todo-card-menu','modal-rem-card-menu','modal-note-details','modal-move-to-section','modal-list-recurrence','modal-share-picker','modal-paste-items','modal-project'].forEach(attachSwipeDismiss);
 }
 
 
