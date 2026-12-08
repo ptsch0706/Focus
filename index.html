@@ -9418,6 +9418,7 @@ const CHANGELOG = [
       'Select mode on To-Dos and Reminders. Tap Select (top right), or choose Select multiple from the press-and-hold menu. Tap rows to pick them, use Select all next to a section title (for example Overdue) or the Select all button at the bottom, then Complete, Defer or Delete the whole group. Completing a group catches every repeating item up automatically.',
       'Everything here has an Undo, including bulk Delete. Repeats that have an end rule are respected: skipped dates count toward an \u201cafter N times\u201d limit, and a repeat whose end date has passed simply finishes.',
       'Fix: a repeating to-do or reminder that belongs to a project now stays in that project after it repeats.',
+      'Catch up never creates a second copy: if the repeating item already has an open copy that is not overdue (from an earlier tap or another device), that copy is kept as the current one and the overdue ones are just closed.',
     ]
   },
   {
@@ -11448,6 +11449,15 @@ function catchUpOne(k,x,log){
     res.completedIds.push(o.id);
   });
   if(!selIsRepeat(head)||!head.date)return res;
+  // If this repeating item ALREADY has an open copy that is not overdue (an earlier tap created it, or it came
+  // from another device), that copy is the "current" one. Don't create a second one next to it.
+  const hkey=selSeriesKey(k,head);
+  const current=arr.find(o=>!o.completed&&!group.includes(o)&&selIsRepeat(o)&&canSeeItem(o)&&selSeriesKey(k,o)===hkey&&!selOver(k,o));
+  if(current){
+    const nt0=k==='todos'?'todo':'reminder';
+    (S.notes||[]).forEach(n=>{if(n.linkedTo&&n.linkedTo.type===nt0&&group.some(o=>o.id===n.linkedTo.id)){log.notes.push({n:n,from:n.linkedTo.id});n.linkedTo.id=current.id;}});
+    res.into=current;return res;
+  }
   const rec=head.recur,endRule=(rec&&typeof rec==='object'&&rec.end)?rec.end:null,span=selSpan(k,head);
   const isEnded=(d,o)=>!!endRule&&((endRule.type==='count'&&o>endRule.value)||(endRule.type==='date'&&d&&d>endRule.value));
   let date=nextDate(head.date,rec),occ=(head.recurOccurrenceNumber||1)+1,guard=0;
@@ -11484,7 +11494,8 @@ function catchUpSingle(k,id){
   try{syncDueTimeSchedules();}catch(_){}
   save();
   const extra=r.completedIds.length-1;
-  const msg=r.ended?'Caught up \u00b7 repeat finished':('Caught up \u00b7 next '+fmtD(r.spawned?r.spawned.date:'')+(r.skipped?' \u00b7 skipped '+r.skipped+' missed':'')+(extra?' \u00b7 merged '+extra+' copies':''));
+  const nxt=r.spawned||r.into;
+  const msg=(r.ended&&!nxt)?'Caught up \u00b7 repeat finished':('Caught up \u00b7 next '+fmtD(nxt?nxt.date:'')+(r.skipped?' \u00b7 skipped '+r.skipped+' missed':'')+(extra?' \u00b7 merged '+extra+' copies':''));
   setTimeout(()=>{selRerender(k);renderDash();tabs();},50);
   showUndoToast(msg,()=>selUndoLog(log));
 }
@@ -11553,7 +11564,7 @@ function selBulkComplete(k,items){
     if(x.completed)return;                   // already swept in as a duplicate of an earlier item
     const rep=selIsRepeat(x),r=catchUpOne(k,x,log);
     n++;
-    if(rep){if(r.spawned)jumped++;else if(r.ended)ended++;}
+    if(rep){if(r.spawned||r.into)jumped++;else if(r.ended)ended++;}
     skipped+=r.skipped;
   });
   haptic('success');
