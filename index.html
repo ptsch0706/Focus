@@ -1633,8 +1633,8 @@ html.light .sheet-foot{background:#f8fafc;}
   <div>
     <div class="lv-search" id="todo-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="todo-search" type="search" placeholder="Search to-dos" autocomplete="off" oninput="setTodoSearch(this.value)"></div>
     <div class="nv-chips" id="todo-chips">
-      <button class="nv-chip on" data-f="all" onclick="setTodoFilter('all')">All</button>
-      <button class="nv-chip" data-f="today" onclick="setTodoFilter('today')">Today</button>
+      <button class="nv-chip on" data-f="today" onclick="setTodoFilter('today')">Today</button>
+      <button class="nv-chip" data-f="all" onclick="setTodoFilter('all')">All</button>
       <button class="nv-chip" data-f="overdue" onclick="setTodoFilter('overdue')">Overdue</button>
       <button class="nv-chip" data-f="upcoming" onclick="setTodoFilter('upcoming')">Upcoming</button>
       <button class="nv-chip" data-f="high" onclick="setTodoFilter('high')">High</button>
@@ -1665,8 +1665,8 @@ html.light .sheet-foot{background:#f8fafc;}
   <div>
     <div class="lv-search" id="rem-search-wrap"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="rem-search" type="search" placeholder="Search reminders" autocomplete="off" oninput="setRemSearch(this.value)"></div>
     <div class="nv-chips" id="rem-chips">
-      <button class="nv-chip on" data-f="all" onclick="setRemFilter('all')">All</button>
-      <button class="nv-chip" data-f="today" onclick="setRemFilter('today')">Today</button>
+      <button class="nv-chip on" data-f="today" onclick="setRemFilter('today')">Today</button>
+      <button class="nv-chip" data-f="all" onclick="setRemFilter('all')">All</button>
       <button class="nv-chip" data-f="overdue" onclick="setRemFilter('overdue')">Overdue</button>
       <button class="nv-chip" data-f="upcoming" onclick="setRemFilter('upcoming')">Upcoming</button>
       <button class="nv-chip" data-f="holidays" onclick="setRemFilter('holidays')" style="display:none">Holidays</button>
@@ -2110,7 +2110,7 @@ function pushConfigured(){
       && VAPID_PUBLIC_KEY && !VAPID_PUBLIC_KEY.startsWith('PASTE_');
 }
 applyTheme(S.theme||'light');
-let tf='all',lf='all',rf='all',noteFilter='all',doneOpen=false,listId=null;
+let tf='today',lf='all',rf='today',noteFilter='all',doneOpen=false,listId=null;
 const P={priority:'low',recur:'none',listtype:'checklist',rrecur:'none'};
 // Pending subtask edits while the to-do modal is open. Read into S.todos only
 // when Save is tapped — same "edit in a buffer, commit on save" pattern as
@@ -2779,7 +2779,7 @@ function renderTodosBase(){
     el.innerHTML=h;return;
   }
   let list=act.filter(hit).sort(tvCmp);
-  if(tf==='today')list=list.filter(t=>t.date&&t.date<=today);          // today + anything overdue
+  if(tf==='today'&&!q)list=list.filter(t=>t.date&&t.date<=today);     // Today = due today + everything overdue (so you can catch up); a search looks at everything
   else if(tf==='overdue')list=list.filter(t=>t.date&&t.date<today);
   else if(tf==='upcoming')list=list.filter(t=>t.date&&t.date>today);
   else if(tf==='high')list=list.filter(t=>t.priority==='high');
@@ -2789,7 +2789,7 @@ function renderTodosBase(){
   h+=grp('Upcoming',list.filter(t=>t.date&&t.date>today));
   h+=grp('No date',list.filter(t=>!t.date));
   if(!list.length){
-    h='<div class="empty-state"><div class="empty-title">'+(q?'No to-dos match':(tf==='all'?'All clear':'Nothing here'))+'</div><div class="empty-sub">'+(q?'Nothing found for “'+esc(_todoSearch)+'”.':(tf==='all'?'No open to-dos right now. Tap + to add one.':'No to-dos in this view.'))+'</div></div>';
+    h='<div class="empty-state"><div class="empty-title">'+(q?'No to-dos match':(tf==='today'?'All caught up':tf==='all'?'All clear':'Nothing here'))+'</div><div class="empty-sub">'+(q?'Nothing found for “'+esc(_todoSearch)+'”.':(tf==='today'?'Nothing due today and nothing overdue. Tap All to see what is coming.':tf==='all'?'No open to-dos right now. Tap + to add one.':'No to-dos in this view.'))+'</div></div>';
   }
   if(tf==='all'&&!q&&comp.length&&!_selMode.todos){
     const sorted=[...comp].sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
@@ -5082,7 +5082,7 @@ function renderRemBase(){
   const isTodayish=r=>!isRemOverdue(r)&&(isRemActiveToday(r)||isRecurringReminderDueToday(r));
   const isUpcoming=r=>!isRemOverdue(r)&&!isTodayish(r)&&r.date&&r.date>today;
   let list=shown.filter(hit).sort(sortByDateThenTime);
-  if(rf==='today')list=list.filter(r=>isRemOverdue(r)||isTodayish(r));   // today + anything overdue
+  if(rf==='today'&&!q)list=list.filter(r=>isRemOverdue(r)||isTodayish(r));   // Today = due today + everything overdue; a search looks at everything
   else if(rf==='overdue')list=list.filter(r=>isRemOverdue(r));
   else if(rf==='upcoming')list=list.filter(isUpcoming);
   const grp=(label,arr,cls)=>arr.length?rvSecHTML(label,arr.length,cls,'','',arr.map(x=>x.id))+'<div class="lv-group">'+arr.map(rvRowHTML).join('')+'</div>':'';
@@ -5097,7 +5097,7 @@ function renderRemBase(){
     h+=rvSecHTML('Later',later.length,'','rvToggleLater()',lc,later.map(x=>x.id))+'<div class="lv-group'+(lc?' collapsed':'')+'">'+later.map(rvRowHTML).join('')+'</div>';
   }
   if(!list.length){
-    h=noMatch(q?'No reminders match':(rf==='all'?'All clear':'Nothing here'),q?'Nothing found for “'+esc(_remSearch)+'”.':(rf==='all'?'No active reminders right now. Tap + to add one.':'No reminders in this view.'));
+    h=noMatch(q?'No reminders match':(rf==='today'?'All caught up':rf==='all'?'All clear':'Nothing here'),q?'Nothing found for “'+esc(_remSearch)+'”.':(rf==='today'?'Nothing due today and nothing overdue. Tap All to see what is coming.':rf==='all'?'No active reminders right now. Tap + to add one.':'No reminders in this view.'));
   }
   if(rf==='all'&&!q&&comp.length&&!_selMode.reminders){
     const sorted=[...comp].sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
@@ -9487,6 +9487,14 @@ function setTheme(theme) {
 
 // ── CHANGELOG ──
 const CHANGELOG = [
+  {
+    version: '0.14.03',
+    date: 'Dec 12, 2026',
+    type: 'minor',
+    items: [
+      'To-Dos and Reminders now open on Today, with All right next to it. Today shows everything overdue (in its own Overdue section at the top) followed by what is due today, so catching up happens in one place. Tap All for the full list. Searching always looks at everything, even from the Today view.',
+    ]
+  },
   {
     version: '0.14.02',
     date: 'Dec 12, 2026',
