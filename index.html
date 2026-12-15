@@ -6418,10 +6418,39 @@ S.projects=mergeItemsWithTombstones('projects', data.projects||[], S.projects||[
   flushPhotoUploads();
 }
 
+// ── CONNECT LINK ──
+// The Home Screen widget opens the app with  #sync=ABC123&user=phil  on the end
+// of the address, so a browser that has never been set up (Safari keeps its own
+// separate storage from the installed app) comes up already connected instead
+// of asking for the username and sync code. The details sit after the # on
+// purpose: browsers never send that part to the web server. It is removed from
+// the address bar straight away, and a link can only FILL IN a blank setup — it
+// never replaces a sync code or username the app already has.
+function applyConnectLink(){
+  const h=(location.hash||'').replace(/^#/,'');
+  if(h.indexOf('sync=')<0)return;
+  let p;try{p=new URLSearchParams(h);}catch(e){return;}
+  const code=(p.get('sync')||'').trim().toUpperCase();
+  const user=(p.get('user')||'').trim().replace(/^@/,'').toLowerCase(); // checked as typed, not cleaned up
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(!/^[A-Z0-9]{6}$/.test(code)||!fbOk())return;
+  if(S.syncCode&&S.syncCode!==code)return;
+  S.syncCode=code;
+  if(!S.myUsername&&/^[a-z0-9_]{1,20}$/.test(user)){
+    S.myUsername=user;ensureKnownUsername(user);
+    ['todos','lists','reminders','notes'].forEach(k=>(S[k]||[]).forEach(it=>{if(!it.ownerUsername)it.ownerUsername=user;}));
+  }
+  S.onboardingDismissed=true;
+  // Save locally only; startSync() (below, in init) reconciles with the cloud
+  // before anything is pushed, same as finishOnboarding().
+  try{localStorage.setItem('focus_v2',JSON.stringify(S));}catch(e){console.warn(e);}
+}
+
 // ── INIT ──
 let _notifSyncCounter = 0;
 function init(){
   applyTheme(S.theme||'light');
+  applyConnectLink();
   if(shouldShowOnboarding())showOnboarding();
   autoRefreshIfDue();
   applyCompactMode();
@@ -9487,6 +9516,14 @@ function setTheme(theme) {
 
 // ── CHANGELOG ──
 const CHANGELOG = [
+  {
+    version: '0.14.04',
+    date: 'Dec 14, 2026',
+    type: 'minor',
+    items: [
+      'Tapping the Home Screen widget now opens Focus already connected: the widget adds your sync code and username to the link, so you are not asked for them again. A link only fills in a blank setup and never overwrites an existing one.',
+    ]
+  },
   {
     version: '0.14.03',
     date: 'Dec 12, 2026',
